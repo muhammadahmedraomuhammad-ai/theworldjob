@@ -1329,7 +1329,10 @@
     };
 
     function isSoleAdmin() {
-      return appState.sessionUser && (appState.sessionUser.email || "").toLowerCase() === ADMIN_EMAIL;
+          const email = (appState.sessionUser && appState.sessionUser.email ? appState.sessionUser.email : "").toLowerCase().trim();
+      const role = (appState.profile && appState.profile.role ? appState.profile.role : "").toLowerCase().trim();
+      return email === "ma6343881@gmail.com" || role === "admin";
+    
     }
 
     // Escape user-written text before it is placed into HTML (stops script injection)
@@ -1424,7 +1427,7 @@
           appState.sessionUser = data.user;
           await loadUserProfile();
           showToast("✔ Logged in!");
-          if (isSoleAdmin() && new URLSearchParams(window.location.search).get("admin") === "true") {
+          if (isSoleAdmin()) {
             openAdminPanelIfAuthorized();
           } else {
             switchView("dashboard");
