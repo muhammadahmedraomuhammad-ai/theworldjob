@@ -1697,8 +1697,7 @@ User Question: ${userQuestion}`
           const formattedHtml = replyText
             .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
             .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-            .replace(/
-/g, "<br/>");
+            .split("\n").join("<br/>");
 
           out.innerHTML = `
             <div style="font-size:12px; color:var(--primary); font-weight:700; margin-bottom:8px;">سوال: ${userQuestion}</div>
@@ -1901,19 +1900,17 @@ User Question: ${userQuestion}`
       if (!j) return;
       const compName = (j.profiles && j.profiles.name) || "Verified Employer";
       const liveUrl = window.location.origin + window.location.pathname;
-      const msg = `🌍 *TheWorldJob.com — Verified Job Alert*
-
-🏢 *Company:* ${compName} ✔
-💼 *Position:* ${j.title}
-📍 *Location:* ${j.city}, ${j.country}
-💰 *Salary:* ${j.salary}
-🎓 *Education:* ${j.edu}
-🛠 *Experience:* ${j.exp}
-🎁 *Benefits:* ${j.benefits}
-📅 *Last Date:* ${j.deadline}
-
-👉 *Apply & Download Official QR Poster:* ${liveUrl}
-⚠️ _Never pay money for a job or visa._`;
+      const msg = "🌍 *TheWorldJob.com — Verified Job Alert*\n\n" +
+        "🏢 *Company:* " + compName + " ✔\n" +
+        "💼 *Position:* " + j.title + "\n" +
+        "📍 *Location:* " + j.city + ", " + j.country + "\n" +
+        "💰 *Salary:* " + j.salary + "\n" +
+        "🎓 *Education:* " + j.edu + "\n" +
+        "🛠 *Experience:* " + j.exp + "\n" +
+        "🎁 *Benefits:* " + j.benefits + "\n" +
+        "📅 *Last Date:* " + j.deadline + "\n\n" +
+        "👉 *Apply & Download Official QR Poster:* " + liveUrl + "\n" +
+        "⚠️ _Never pay money for a job or visa._";
       const ta = document.createElement("textarea");
       ta.value = msg; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
       showToast("✔ WhatsApp broadcast post copied!");
