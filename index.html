@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheWorldJob.com — Global & Local Employment Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --dark: #0f172a;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+    .urdu { font-family: 'Noto Nastaliq Urdu', serif; line-height: 2.1; }
+    .hidden { display: none !important; }
+
+    /* Top Anti-Scam Banner */
+    .scam-bar {
+      background: var(--amber-soft);
+      border-bottom: 1px solid #fde68a;
+      color: #78350f;
+      padding: 6px 12px;
+      font-size: 12px;
+      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Compact Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* 3D Rotating Globe + Orbiting Flags */
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .globe-wrap { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .globe-core {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 55%, #0f172a 95%);
+      box-shadow: inset -4px -4px 8px rgba(0,0,0,0.45), 0 0 12px rgba(14,165,233,0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+      animation: spinGlobe 12s linear infinite;
+    }
+    .orbit-ring { position: absolute; inset: 0; border-radius: 50%; animation: orbitSpin 10s linear infinite; pointer-events: none; }
+    .orbit-flag { position: absolute; font-size: 10px; line-height: 1; }
+    .f1 { top: -2px; left: 50%; transform: translateX(-50%); }
+    .f2 { bottom: -2px; left: 50%; transform: translateX(-50%); }
+    .f3 { left: -2px; top: 50%; transform: translateY(-50%); }
+    .f4 { right: -2px; top: 50%; transform: translateY(-50%); }
+    @keyframes spinGlobe { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes orbitSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
+
+    .brand-title { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--dark); line-height: 1.1; }
+    .brand-title span { color: var(--primary); }
+    .brand-sub { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid transparent; border-radius: 12px; font-weight: 700;
+      font-size: 12px; padding: 9px 14px; cursor: pointer; transition: 0.15s ease;
+      text-decoration: none; font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-soft { background: #f1f5f9; color: var(--text); }
+    .btn-soft:hover { background: #e2e8f0; }
+    .btn-rose { background: var(--rose-soft); color: var(--rose); }
+    .btn-menu { background: #fff; border: 1px solid var(--border); font-size: 16px; padding: 8px 12px; border-radius: 12px; cursor: pointer; font-weight: 800; }
+
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px;
+      font-size: 13px; font-family: inherit; background: #fff; color: var(--text); outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,132,199,0.12); }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+
+    /* Hero & Filters */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 55%, #0f172a 100%);
+      color: #fff;
+      padding: 20px 16px;
+    }
+    .hero-inner { max-width: 1120px; margin: 0 auto; }
+    .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .hero-urdu { font-size: 16px; color: #7dd3fc; font-weight: 600; }
+    .hero-sub { font-size: 12px; color: #cbd5e1; }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 10px;
+      border-radius: 16px;
+    }
+    @media (max-width: 820px) { .filter-bar { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .filter-bar { grid-template-columns: 1fr; } }
+
+    /* Container & Cards */
+    .main { flex: 1; max-width: 1120px; width: 100%; margin: 0 auto; padding: 20px 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .badge-emerald { background: var(--emerald-soft); color: #065f46; }
+    .badge-sky { background: var(--primary-soft); color: #075985; }
+    .badge-amber { background: var(--amber-soft); color: #92400e; }
+    .badge-slate { background: #f1f5f9; color: #334155; }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+
+    /* Slide-Over Menu Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex; justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: 320px; max-width: 88vw; height: 100%; background: #fff;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+      overflow-y: auto; box-shadow: -10px 0 30px rgba(0,0,0,0.2);
+    }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border-radius: 12px; border: 1px solid transparent;
+      background: transparent; font-size: 13px; font-weight: 700; color: var(--text);
+      cursor: pointer; text-align: left; margin-bottom: 4px; font-family: inherit;
+    }
+    .nav-btn:hover { background: #f1f5f9; }
+    .nav-btn.highlight-sky { background: var(--primary-soft); color: #0c4a6e; }
+    .nav-btn.highlight-amber { background: #fffbeb; border-color: #fde68a; }
+    .nav-btn.highlight-emerald { background: #ecfdf5; border-color: #a7f3d0; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto;
+    }
+    .modal-card {
+      background: #fff; border-radius: 20px; max-width: 560px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 90; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      max-width: 90vw; text-align: center;
+    }
+
+    /* Footer */
+    .footer { background: #fff; border-top: 1px solid var(--border); padding: 18px 16px; font-size: 12px; color: var(--muted); margin-top: 32px; }
+    .footer-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .link-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .link-btn:hover { color: var(--primary); }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printable-area, #printable-area * { visibility: visible !important; }
+      #printable-area { position: fixed; inset: 0; width: 100%; background: #fff !important; padding: 20px; z-index: 99999; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP ANTI-SCAM BANNER -->
+  <div class="scam-bar">
+    <strong>⚠️ Safety Alert:</strong>
+    <span>Never pay money for a job or visa.</span>
+    <span class="urdu" style="font-weight:700;">| نوکری یا ویزا کے نام پر کسی کو ہرگز پیسے نہ دیں</span>
+  </div>
+
+  <!-- COMPACT HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="handleLogoSecretClick()" title="TheWorldJob.com">
+        <div class="globe-wrap">
+          <div class="globe-core">🌍</div>
+          <div class="orbit-ring">
+            <span class="orbit-flag f1">🇵🇰</span>
+            <span class="orbit-flag f2">🇸🇦</span>
+            <span class="orbit-flag f3">🇶🇦</span>
+            <span class="orbit-flag f4">🇦🇪</span>
+          </div>
+        </div>
+        <div>
+          <div class="brand-title">TheWorld<span>Job</span>.com</div>
+          <div class="brand-sub">Global & Local Employment Hub</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button onclick="openPostJobAction()" class="btn btn-primary">+ Post Job</button>
+        <button onclick="toggleDrawer(true)" class="btn-menu" aria-label="Open Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO & SINGLE-ROW FILTER BAR -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <div class="hero-urdu urdu">ہمارا مقصد تمام لوگوں کو روزگار (جاب) فراہم کرنا ہے</div>
+          <div class="hero-sub">Verified jobs across Industries, Textile Mills, Hotels, Plazas, Shops & Offices worldwide.</div>
+        </div>
+        <button onclick="switchView('whatsapp')" class="btn btn-emerald">💬 Official WhatsApp Groups</button>
+      </div>
+
+      <div class="filter-bar">
+        <input id="filter-search" oninput="renderJobs()" class="input" type="text" placeholder="Search job title, trade, company..." />
+        <select id="filter-country" onchange="updateCityOptions(); renderJobs()" class="select">
+          <option value="ALL">🌍 All World Countries</option>
+          <option value="Pakistan">🇵🇰 Pakistan</option>
+          <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
+          <option value="Qatar">🇶🇦 Qatar</option>
+          <option value="Iraq">🇮🇶 Iraq</option>
+          <option value="UAE">🇦🇪 UAE</option>
+          <option value="South Africa">🇿🇦 South Africa</option>
+        </select>
+        <select id="filter-city" onchange="renderJobs()" class="select">
+          <option value="ALL">📍 All Cities</option>
+        </select>
+        <select id="filter-sector" onchange="renderJobs()" class="select">
+          <option value="ALL">🏢 All Sectors</option>
+          <option value="Industrial & Mechanical">Industrial & Mechanical</option>
+          <option value="Textile Mills">Textile Mills</option>
+          <option value="Hotels & Restaurants">Hotels & Restaurants</option>
+          <option value="Plazas & Malls">Plazas & Malls</option>
+          <option value="Shops & Offices">Shops & Offices</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN VIEWS -->
+  <main class="main">
+
+    <!-- 1. HOME JOB FEED -->
+    <div id="view-home">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
+        <h2 style="font-size:17px; font-weight:800;">Verified Active Jobs <span id="job-count" class="badge badge-sky">0</span></h2>
+        <div id="active-user-pill" style="font-size:12px; color:var(--muted);"></div>
+      </div>
+      <div id="jobs-grid" class="grid-2">
+        <div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Loading live verified jobs from database...</div>
+      </div>
+    </div>
+
+    <!-- 2. AUTH (SIGN UP / LOGIN VIA EMAIL) -->
+    <div id="view-auth" class="hidden card" style="max-width:440px; margin:0 auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <h2 id="auth-title" style="font-size:17px; font-weight:800;">Worker Sign Up / Login</h2>
+        <button onclick="switchView('home')" class="btn btn-soft" style="padding:5px 10px;">✕ Close</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#f1f5f9; padding:4px; border-radius:12px; margin-bottom:14px;">
+        <button id="tab-login" onclick="setAuthMode('login')" class="btn" style="background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.08);">Login</button>
+        <button id="tab-signup" onclick="setAuthMode('signup')" class="btn" style="background:transparent; color:var(--muted);">Sign Up (New)</button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="auth-role" value="worker" />
+        <input type="hidden" id="auth-mode" value="login" />
+        <div>
+          <label class="label">Email Address *</label>
+          <input id="auth-email" type="email" required placeholder="e.g. name@gmail.com" class="input" />
+        </div>
+        <div>
+          <label class="label">Password (Min 6 Characters) *</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Enter password" class="input" />
+        </div>
+        <div id="signup-extra" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label class="label">Full Name / Company Name *</label>
+            <input id="auth-name" type="text" placeholder="Enter your full name or company name" class="input" />
+          </div>
+          <div>
+            <label class="label">WhatsApp / Mobile Number *</label>
+            <input id="auth-whatsapp" type="text" placeholder="e.g. +923001234567" class="input" />
+          </div>
+          <div id="employer-type-box" class="hidden">
+            <label class="label">Employer Account Type *</label>
+            <select id="auth-emp-subtype" class="select">
+              <option value="company">Registered Company / Business Owner</option>
+              <option value="hr">HR Manager / Recruitment Team</option>
+            </select>
+          </div>
+        </div>
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Continue →</button>
+      </form>
+    </div>
+
+    <!-- 3. WORKER 3-STEP PROFILE WIZARD -->
+    <div id="view-worker-wizard" class="hidden card" style="max-width:680px; margin:0 auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:17px; font-weight:800;">Worker Profile & CV Builder</h2>
+          <p style="font-size:12px; color:var(--muted);">Complete 3 steps once to apply anywhere with 1 click.</p>
+        </div>
+        <button onclick="switchView('dashboard')" class="btn btn-soft">My Dashboard</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:18px; text-align:center;">
+        <div id="wiz-ind-1" class="badge badge-sky" style="justify-content:center; padding:8px; border-radius:12px;">1. Basic & Intro</div>
+        <div id="wiz-ind-2" class="badge badge-slate" style="justify-content:center; padding:8px; border-radius:12px;">2. Experiences</div>
+        <div id="wiz-ind-3" class="badge badge-slate" style="justify-content:center; padding:8px; border-radius:12px;">3. Education & Certs</div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="wiz-step-1" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <img id="w-photo-preview" src="https://ui-avatars.com/api/?name=Worker&background=0284c7&color=fff" style="width:64px; height:64px; border-radius:16px; object-fit:cover; border:1px solid var(--border);" />
+          <div>
+            <label class="label">Profile Photo (Optional)</label>
+            <input type="file" accept="image/*" onchange="handlePhotoUpload(event, 'w-photo-preview', 'photo_url')" style="font-size:12px;" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="label">Full Name *</label>
+            <input id="w-name" type="text" class="input" />
+          </div>
+          <div>
+            <label class="label">Trade / Job Role (Type Anything) *</label>
+            <input id="w-trade" list="trade-suggestions" type="text" placeholder="e.g. Mechanical Fitter, Pipe Fitter, Helper" class="input" />
+            <datalist id="trade-suggestions">
+              <option value="Mechanical Fitter"><option value="Pipe Fitter"><option value="Mechanical Helper">
+              <option value="Electrician"><option value="Welder"><option value="Hotel Waiter / Chef">
+              <option value="Shop Salesman"><option value="Office Assistant"><option value="Security Guard">
+            </datalist>
+          </div>
+          <div>
+            <label class="label">WhatsApp Number *</label>
+            <input id="w-whatsapp" type="text" placeholder="+923001234567" class="input" />
+          </div>
+          <div>
+            <label class="label">Current City & Country *</label>
+            <input id="w-location" type="text" placeholder="e.g. Multan, Pakistan" class="input" />
+          </div>
+          <div>
+            <label class="label">Preferred Country for Job</label>
+            <input id="w-pref-country" type="text" placeholder="e.g. Saudi Arabia, Qatar, Pakistan" class="input" />
+          </div>
+          <div>
+            <label class="label">Expected Salary & Joining Availability</label>
+            <input id="w-salary-join" type="text" placeholder="e.g. 2,500 SAR / Immediate" class="input" />
+          </div>
+        </div>
+        <div>
+          <label class="label">Introduction / About Yourself</label>
+          <textarea id="w-bio" rows="2" placeholder="Write a short introduction about your skills..." class="textarea"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button onclick="goWizardStep(2)" class="btn btn-primary">Next →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="wiz-step-2" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <h3 style="font-size:14px; font-weight:800;">Work Experience (Add Multiple Companies)</h3>
+          <button type="button" onclick="addExperienceRow()" class="btn btn-soft">+ Add Company</button>
+        </div>
+        <div id="experience-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div style="display:flex; justify-content:space-between;">
+          <button onclick="goWizardStep(1)" class="btn btn-outline">← Back</button>
+          <button onclick="goWizardStep(3)" class="btn btn-primary">Next →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="wiz-step-3" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label class="label">Education Details</label>
+          <input id="w-education" type="text" placeholder="e.g. Matriculation / Intermediate / Bachelor" class="input" />
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <h3 style="font-size:14px; font-weight:800;">Diplomas & Technical Certificates</h3>
+          <button type="button" onclick="addCertificateRow()" class="btn btn-soft">+ Add Certificate</button>
+        </div>
+        <div id="certificate-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div style="display:flex; justify-content:space-between; margin-top:8px;">
+          <button onclick="goWizardStep(2)" class="btn btn-outline">← Back</button>
+          <button id="save-profile-btn" onclick="saveWorkerProfile()" class="btn btn-emerald">✔ Save Profile & CV</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PRIVATE DASHBOARD (WORKER OR COMPANY) -->
+    <div id="view-dashboard" class="hidden" style="display:flex; flex-direction:column; gap:16px;"></div>
+
+    <!-- 5. POST A JOB -->
+    <div id="view-post-job" class="hidden card" style="max-width:680px; margin:0 auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:17px; font-weight:800;">Post a Verified Job</h2>
+          <p style="font-size:12px; color:var(--muted);">All jobs are verified by Admin before going live.</p>
+        </div>
+        <button onclick="switchView('dashboard')" class="btn btn-soft">✕ Cancel</button>
+      </div>
+      <form onsubmit="submitNewJob(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="grid-2">
+          <div>
+            <label class="label">Job Title / Position *</label>
+            <input id="pj-title" required type="text" placeholder="e.g. Mechanical Fitter / Salesman" class="input" />
+          </div>
+          <div>
+            <label class="label">Business Sector *</label>
+            <select id="pj-sector" class="select">
+              <option value="Industrial & Mechanical">Industrial & Mechanical</option>
+              <option value="Textile Mills">Textile Mills</option>
+              <option value="Hotels & Restaurants">Hotels & Restaurants</option>
+              <option value="Plazas & Malls">Plazas & Malls</option>
+              <option value="Shops & Offices">Shops & Offices</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Country *</label>
+            <select id="pj-country" class="select">
+              <option value="Pakistan">Pakistan</option>
+              <option value="Saudi Arabia">Saudi Arabia</option>
+              <option value="Qatar">Qatar</option>
+              <option value="Iraq">Iraq</option>
+              <option value="UAE">UAE</option>
+              <option value="South Africa">South Africa</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">City *</label>
+            <input id="pj-city" required type="text" placeholder="e.g. Multan, Riyadh, Doha" class="input" />
+          </div>
+          <div>
+            <label class="label">Salary & Currency *</label>
+            <input id="pj-salary" required type="text" placeholder="e.g. 2,500 SAR / 65,000 PKR" class="input" />
+          </div>
+          <div>
+            <label class="label">Duty Hours *</label>
+            <input id="pj-hours" required type="text" placeholder="e.g. 8 Hours + Overtime" class="input" />
+          </div>
+          <div>
+            <label class="label">Required Education *</label>
+            <input id="pj-edu" required type="text" placeholder="e.g. Matric / Mechanical Diploma" class="input" />
+          </div>
+          <div>
+            <label class="label">Required Experience *</label>
+            <input id="pj-exp" required type="text" placeholder="e.g. 2 Years Field Experience" class="input" />
+          </div>
+          <div>
+            <label class="label">Age Limit</label>
+            <input id="pj-age" type="text" placeholder="e.g. 21 - 42 Years" class="input" />
+          </div>
+          <div>
+            <label class="label">Last Date to Apply *</label>
+            <input id="pj-deadline" required type="date" class="input" />
+          </div>
+        </div>
+        <div>
+          <label class="label">Required Certificates / Trade Test</label>
+          <input id="pj-certs" type="text" placeholder="e.g. 6-Month Trade Diploma / Practical Test" class="input" />
+        </div>
+        <div>
+          <label class="label">Benefits Provided (Visa, Ticket, Accommodation, Medical)</label>
+          <input id="pj-benefits" type="text" placeholder="e.g. Free Visa, Air Ticket, Accommodation & Medical" class="input" />
+        </div>
+        <div>
+          <label class="label">Full Job Description & Duties</label>
+          <textarea id="pj-desc" rows="2" placeholder="Clear description of responsibilities..." class="textarea"></textarea>
+        </div>
+        <button id="submit-job-btn" type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Submit Job for Admin Approval →</button>
+      </form>
+    </div>
+
+    <!-- 6. AI TRADE & INTERVIEW COACH -->
+    <div id="view-ai-coach" class="hidden card" style="max-width:740px; margin:0 auto; display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2 style="font-size:17px; font-weight:800;">🤖 AI Trade & Interview Coach</h2>
+          <p class="urdu" style="font-size:12px; color:var(--muted);">کسی بھی ٹول یا پرزے کی تصویر اپ لوڈ کریں یا انٹرویو کا پریکٹیکل سوال پوچھیں</p>
+        </div>
+        <button onclick="switchView('home')" class="btn btn-soft">✕ Back</button>
+      </div>
+
+      <div style="background:var(--primary-soft); border:1px solid #bae6fd; border-radius:14px; padding:14px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:#0c4a6e;">📸 Tool / Machine Photo Recognition</div>
+            <div class="urdu" style="font-size:12px; color:#075985;">پمپ، والو، بیرنگ، گیج یا کسی بھی اوزار کی تصویر لگائیں—AI اس کا نام، مقصد اور مین پارٹس بتائے گا</div>
+          </div>
+          <label class="btn btn-primary" style="cursor:pointer;">
+            Upload Tool Photo
+            <input type="file" accept="image/*" onchange="analyzeToolPhoto(event)" class="hidden" />
+          </label>
+        </div>
+        <div id="ai-photo-preview-box" class="hidden" style="display:flex; align-items:center; gap:12px; margin-top:10px;">
+          <img id="ai-tool-img" style="width:84px; height:84px; border-radius:12px; object-fit:cover; border:1px solid #cbd5e1; background:#fff;" />
+          <div style="font-size:12px; color:#334155;">Photo uploaded. Review the Urdu + English breakdown below.</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px; font-weight:700; margin-bottom:8px;">Quick Interview & Safety Practice Topics:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button onclick="askAiCoach('pump_open')" class="btn btn-soft">🔧 پمپ کھولنے کا طریقہ (PTW & LOTO)</button>
+          <button onclick="askAiCoach('centrifugal_pump')" class="btn btn-soft">⚙️ Centrifugal Pump Parts</button>
+          <button onclick="askAiCoach('gate_valve')" class="btn btn-soft">🚰 Gate vs Globe Valve</button>
+          <button onclick="askAiCoach('flange_gasket')" class="btn btn-soft">🔩 Flange & Gasket Tightening</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <input id="ai-question-input" type="text" placeholder="Ask any practical interview question in Urdu or English..." class="input" />
+        <button onclick="askAiCoach('custom')" class="btn btn-dark">Ask AI</button>
+      </div>
+
+      <div id="ai-coach-output" style="background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:14px; font-size:13px;">
+        <p class="urdu">سلام! اوپر دیے گئے بٹن دبائیں، اپنا سوال لکھیں، یا کسی مشین/اوزار کی تصویر اپ لوڈ کریں تاکہ میں آپ کو انٹرویو کے معیار کے مطابق سٹیپ بائی سٹیپ گائیڈ کر سکوں۔</p>
+      </div>
+    </div>
+
+    <!-- 7. WHATSAPP COMMUNITY HUB -->
+    <div id="view-whatsapp" class="hidden card" style="max-width:740px; margin:0 auto; display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2 style="font-size:17px; font-weight:800;">💬 Official WhatsApp Community Hub</h2>
+          <p class="urdu" style="font-size:12px; color:var(--muted);">روزانہ تصدیق شدہ جاب الرٹس کے لیے اپنے مطلوبہ ملک کا آفیشل چینل/گروپ جوائن کریں</p>
+        </div>
+        <button onclick="switchView('home')" class="btn btn-soft">✕ Back</button>
+      </div>
+      <div id="whatsapp-groups-grid" class="grid-2"></div>
+    </div>
+
+    <!-- 8. REVIEWS & SUCCESS STORIES -->
+    <div id="view-reviews" class="hidden" style="max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:16px;">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 style="font-size:17px; font-weight:800;">⭐ Reviews & Success Stories</h2>
+          <p class="urdu" style="font-size:12px; color:var(--muted);">جن ورکرز کو جاب ملی یا مطمئن کمپنیوں کے حقیقی تجربات اور ریویوز</p>
+        </div>
+        <button onclick="switchView('home')" class="btn btn-soft">✕ Back</button>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:14px; font-weight:800; margin-bottom:10px;">Share Your Experience <span class="urdu" style="font-weight:600; color:var(--primary);">(اپنا ریویو شامل کریں)</span></h3>
+        <form onsubmit="submitNewReview(event)" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="grid-3">
+            <input id="rev-name" required type="text" placeholder="Your Name / Company Name *" class="input" />
+            <input id="rev-role" required type="text" placeholder="Trade & Country (e.g. Fitter, KSA) *" class="input" />
+            <select id="rev-stars" class="select">
+              <option value="5">⭐⭐⭐⭐⭐ (5/5 Excellent)</option>
+              <option value="4">⭐⭐⭐⭐ (4/5 Very Good)</option>
+              <option value="3">⭐⭐⭐ (3/5 Good)</option>
+            </select>
+          </div>
+          <textarea id="rev-text" required rows="2" placeholder="Write how TheWorldJob.com helped you find a verified job or hire staff..." class="textarea"></textarea>
+          <button id="rev-submit-btn" type="submit" class="btn btn-primary" style="align-self:flex-start;">Submit Review →</button>
+        </form>
+      </div>
+
+      <div id="reviews-list" class="grid-2"></div>
+    </div>
+
+    <!-- 9. SAFETY RULES, PRIVACY & ABOUT THEWORLDJOB.COM -->
+    <div id="view-safety-about" class="hidden" style="max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:16px;">
+      <div class="card" style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2 style="font-size:17px; font-weight:800;">🛡️ Safety, Privacy & About TheWorldJob.com</h2>
+          <p class="urdu" style="font-size:12px; color:var(--muted);">حفاظتی اصول، پرائیویسی پالیسی اور ویب سائٹ کا تعارف</p>
+        </div>
+        <button onclick="switchView('home')" class="btn btn-soft">✕ Back</button>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <span class="badge badge-sky" style="align-self:flex-start;">1. About TheWorldJob.com — ویب سائٹ کا تعارف</span>
+        <p style="font-size:13px; color:#334155;"><strong>TheWorldJob.com</strong> is a global and local employment platform created to connect skilled workers, technicians, helpers, and professionals directly with verified companies, textile mills, hotels, plazas, shops, and international industries across Pakistan, Saudi Arabia, Qatar, Iraq, UAE, and worldwide.</p>
+        <p class="urdu" style="font-size:13px; color:#1e293b;">ہمارا مشن تمام محنت کش اور ہنرمند افراد کو بغیر کسی ایجنٹ یا فیس کے براہِ راست تصدیق شدہ کمپنیوں اور کاروباروں میں باعزت روزگار فراہم کرنا ہے۔</p>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <span class="badge badge-emerald" style="align-self:flex-start;">2. 100% Privacy Protection — مکمل پرائیویسی اصول</span>
+        <p style="font-size:13px; color:#334155;">• <strong>Private Worker Profiles:</strong> Your CV, WhatsApp number, and personal data are never displayed publicly to strangers or scraped by third parties.<br>• <strong>Direct Company Sharing Only:</strong> Your profile is shared strictly with the specific verified company to which you personally click "Apply".</p>
+        <p class="urdu" style="font-size:13px; color:#1e293b;">ورکر کا فون نمبر اور سی وی (CV) مکمل طور پر محفوظ اور پرائیویٹ رہتا ہے—صرف اسی تصدیق شدہ کمپنی کو نظر آتا ہے جس کی جاب پر آپ خود اپلائی کرتے ہیں۔</p>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:8px; border-color:#fde68a; background:#fffbeb;">
+        <span class="badge badge-amber" style="align-self:flex-start;">3. Anti-Scam Safety Rules — حفاظتی ہدایات</span>
+        <p style="font-size:13px; color:#78350f;">• <strong>Zero Fee Rule:</strong> Never pay any cash, registration fee, medical advance, or visa fee to anyone claiming to represent a job.<br>• <strong>Verify Before Applying:</strong> Always check the <strong>✔ Verified</strong> badge and open the <strong>Official QR Poster</strong> to scan and confirm the company's authentic website.<br>• <strong>Report Suspicious Posts:</strong> Use the <strong>🚩 Report</strong> button on any job card to alert our Admin team immediately.</p>
+        <p class="urdu" style="font-size:13px; color:#78350f;">نوکری یا ویزا کے نام پر کسی کو ہرگز پیسے نہ دیں۔ ہمیشہ کمپنی کا تصدیق شدہ بیج اور آفیشل QR پوسٹر چیک کریں۔</p>
+      </div>
+    </div>
+
+    <!-- 10. SECRET ADMIN CONTROL CENTER (ONLY ACCESSIBLE BY ADMIN EMAIL ma6343881@gmail.com) -->
+    <div id="view-admin" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card" style="background:var(--dark); color:#fff; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <span class="badge badge-amber">🔐 Strict RLS Admin Access (ma6343881@gmail.com)</span>
+          <h2 style="font-size:17px; font-weight:800; margin-top:4px;">TheWorldJob.com — Live Admin Control Center</h2>
+        </div>
+        <button onclick="switchView('home')" class="btn btn-soft">Exit Admin</button>
+      </div>
+      <div id="admin-content" style="display:flex; flex-direction:column; gap:16px;"></div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div style="font-weight:700; color:var(--text);">© 2026 TheWorldJob.com — Global Verified Employment Portal</div>
+      <div style="display:flex; flex-wrap:wrap; gap:14px;">
+        <button onclick="switchView('safety-about')" class="link-btn">About Us</button>
+        <button onclick="switchView('reviews')" class="link-btn">Reviews</button>
+        <button onclick="switchView('safety-about')" class="link-btn">Privacy Policy</button>
+        <button onclick="switchView('safety-about')" class="link-btn">Safety Rules</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- THREE-LINE SLIDE-OVER MENU DRAWER (NO ADMIN OPTION SHOWN TO PUBLIC) -->
+  <div id="menu-drawer" class="drawer-backdrop hidden" onclick="if(event.target===this) toggleDrawer(false)">
+    <div class="drawer-panel">
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
+          <div class="brand-title" style="font-size:16px;">TheWorld<span>Job</span>.com</div>
+          <button onclick="toggleDrawer(false)" class="btn btn-soft" style="padding:4px 10px;">✕</button>
+        </div>
+
+        <div id="drawer-user-box" style="background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;"></div>
+
+        <nav>
+          <button onclick="toggleDrawer(false); switchView('home')" class="nav-btn">
+            <span>🏠 Home Job Feed</span><span class="urdu" style="font-size:11px; color:var(--muted);">ہوم پیج</span>
+          </button>
+          <button onclick="toggleDrawer(false); openDashboardOrAuth()" class="nav-btn">
+            <span>📋 My Private Dashboard</span><span class="urdu" style="font-size:11px; color:var(--muted);">میرا ڈیش بورڈ</span>
+          </button>
+          <button onclick="toggleDrawer(false); switchView('whatsapp')" class="nav-btn">
+            <span>💬 WhatsApp Community</span><span class="urdu" style="font-size:11px; color:var(--muted);">واٹس ایپ گروپس</span>
+          </button>
+          <button onclick="toggleDrawer(false); switchView('ai-coach')" class="nav-btn highlight-sky">
+            <span>🤖 AI Interview Coach</span><span class="urdu" style="font-size:11px;">انٹرویو تیاری</span>
+          </button>
+          <button onclick="toggleDrawer(false); switchView('reviews')" class="nav-btn highlight-amber">
+            <span>⭐ Reviews & Success</span><span class="urdu" style="font-size:11px; color:#92400e;">ریویوز</span>
+          </button>
+          <button onclick="toggleDrawer(false); switchView('safety-about')" class="nav-btn highlight-emerald">
+            <span>🛡️ Safety, Privacy & About</span><span class="urdu" style="font-size:11px; color:#065f46;">حفاظتی اصول</span>
+          </button>
+        </nav>
+
+        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--muted);">Account Access</div>
+          <button onclick="toggleDrawer(false); openAuthForRole('worker')" class="btn btn-outline" style="justify-content:space-between; width:100%; padding:10px 12px;">
+            <span>👷 Worker Login / CV</span><span class="urdu" style="color:var(--primary);">ورکر</span>
+          </button>
+          <button onclick="toggleDrawer(false); openAuthForRole('company')" class="btn btn-outline" style="justify-content:space-between; width:100%; padding:10px 12px;">
+            <span>🏢 Company / HR Login</span><span class="urdu" style="color:var(--emerald);">کمپنی</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
+        <span>TheWorldJob.com</span>
+        <span>Supabase Secured 🔒</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-overlay" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div id="modal-box" class="modal-card"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="toast hidden"></div>
+
+  <script>
+    // ================= SUPABASE LIVE CONNECTION =================
+    const SUPABASE_URL = "https://rkhvnxyfffhbcawsjurv.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_pGmHWUFF0t6nak8dZTe9sg_GNhEzAHx";
+    const ADMIN_EMAIL = "ma6343881@gmail.com";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentSessionUser = null;
+    let currentProfile = null;
+    let liveJobs = [];
+    let liveReviews = [];
+
+    const CITIES_BY_COUNTRY = {
+      "Pakistan": ["Multan", "Lahore", "Karachi", "Islamabad", "Faisalabad", "Okara", "Rawalpindi"],
+      "Saudi Arabia": ["Riyadh", "Jeddah", "Dammam", "Jubail", "Yanbu", "NEOM"],
+      "Qatar": ["Doha", "Ras Laffan", "Mesaieed", "Al Wakrah"],
+      "Iraq": ["Basra", "Baghdad", "Erbil", "Karbala"],
+      "UAE": ["Dubai", "Abu Dhabi", "Sharjah", "Ruwais"],
+      "South Africa": ["Johannesburg", "Cape Town", "Durban", "Pretoria"]
+    };
+
+    const WHATSAPP_GROUPS = [
+      { title: "🇵🇰 Pakistan Local Jobs (Industries, Mills, Hotels, Shops)", link: "https://whatsapp.com/channel/0029Va" },
+      { title: "🇸🇦 Saudi Arabia Gulf Projects & Technical Jobs", link: "https://whatsapp.com/channel/0029Va" },
+      { title: "🇶🇦 Qatar & 🇦🇪 UAE Verified Vacancies", link: "https://whatsapp.com/channel/0029Va" },
+      { title: "🇮🇶 Iraq & International Shutdown Jobs", link: "https://whatsapp.com/channel/0029Va" }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast-box");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3500);
+    }
+
+    function isAdminUser() {
+      return currentSessionUser && currentSessionUser.email && currentSessionUser.email.toLowerCase() === ADMIN_EMAIL;
+    }
+
+    // ================= SECRET ADMIN ACCESS (?admin=true OR 5 CLICKS) =================
+    let logoClicks = 0, logoTimer = null;
+    function handleLogoSecretClick() {
+      logoClicks++;
+      clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 1800);
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        openSecretAdmin();
+      } else {
+        switchView('home');
+      }
+    }
+
+    async function openSecretAdmin() {
+      if (!currentSessionUser) {
+        showToast("Please login with your Admin email first.");
+        openAuthForRole("company");
+        return;
+      }
+      if (!isAdminUser()) {
+        showToast("Access Denied: Only authorized Admin email can open this panel.");
+        return;
+      }
+      switchView("admin");
+      await renderAdminPanel();
+    }
+
+    // ================= NAVIGATION & DRAWER =================
+    function toggleDrawer(open) {
+      document.getElementById("menu-drawer").classList.toggle("hidden", !open);
+      if (open) renderDrawerUserBox();
+    }
+
+    async function switchView(viewName) {
+      const views = ["home", "auth", "worker-wizard", "dashboard", "post-job", "ai-coach", "whatsapp", "reviews", "safety-about", "admin"];
+      views.forEach(v => document.getElementById("view-" + v).classList.add("hidden"));
+      document.getElementById("view-" + viewName).classList.remove("hidden");
+      if (viewName === "home") await fetchAndRenderJobs();
+      if (viewName === "dashboard") await renderDashboard();
+      if (viewName === "whatsapp") renderWhatsAppHub();
+      if (viewName === "reviews") await fetchAndRenderReviews();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderDrawerUserBox() {
+      const box = document.getElementById("drawer-user-box");
+      if (!currentSessionUser) {
+        box.innerHTML = `<div style="font-size:12px; font-weight:800;">Guest Visitor</div><div style="font-size:11px; color:var(--muted);">Login as Worker or Company below</div>`;
+      } else {
+        const displayName = currentProfile ? currentProfile.name : currentSessionUser.email;
+        const roleTag = isAdminUser() ? "ADMIN" : (currentProfile ? currentProfile.role.toUpperCase() : "MEMBER");
+        box.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="font-size:12px; font-weight:800;">${displayName}</div>
+              <div style="font-size:11px; color:var(--primary); font-weight:700;">${roleTag}</div>
+            </div>
+            <button onclick="logoutUser()" class="btn btn-rose" style="padding:5px 10px;">Logout</button>
+          </div>`;
+      }
+    }
+
+    // ================= AUTHENTICATION (SUPABASE AUTH + PROFILES) =================
+    async function syncAuthState() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentSessionUser = session ? session.user : null;
+      if (currentSessionUser) {
+        const { data } = await sb.from("profiles").select("*").eq("id", currentSessionUser.id).maybeSingle();
+        currentProfile = data || null;
+      } else {
+        currentProfile = null;
+      }
+    }
+
+    function openAuthForRole(role) {
+      document.getElementById("auth-role").value = role;
+      document.getElementById("auth-title").textContent = role === "worker" ? "Worker Sign Up / Login" : "Company / HR Recruiter Access";
+      document.getElementById("employer-type-box").classList.toggle("hidden", role !== "company");
+      setAuthMode("login");
+      switchView("auth");
+    }
+
+    function setAuthMode(mode) {
+      document.getElementById("auth-mode").value = mode;
+      document.getElementById("signup-extra").classList.toggle("hidden", mode !== "signup");
+      document.getElementById("tab-login").style.background = mode === "login" ? "#fff" : "transparent";
+      document.getElementById("tab-signup").style.background = mode === "signup" ? "#fff" : "transparent";
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("auth-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Please wait...";
+
+      const role = document.getElementById("auth-role").value;
+      const mode = document.getElementById("auth-mode").value;
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const password = document.getElementById("auth-password").value;
+
+      try {
+        if (mode === "login") {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await syncAuthState();
+          showToast("✔ Logged in successfully!");
+          if (isAdminUser()) {
+            switchView("admin");
+            await renderAdminPanel();
+          } else {
+            switchView("dashboard");
+          }
+        } else {
+          const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
+          const whatsapp = document.getElementById("auth-whatsapp").value.trim();
+          const empSubtype = document.getElementById("auth-emp-subtype").value;
+
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (!data.user) throw new Error("Sign up failed. Please try again.");
+
+          const defaultAvatar = role === "worker"
+            ? `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0284c7&color=fff`
+            : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0f172a&color=38bdf8`;
+
+          const { error: profErr } = await sb.from("profiles").insert({
+            id: data.user.id,
+            role,
+            emp_subtype: role === "company" ? empSubtype : "worker",
+            email,
+            name,
+            whatsapp,
+            photo_url: defaultAvatar,
+            cover_url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=60",
+            verified: false
+          });
+          if (profErr) throw profErr;
+
+          await syncAuthState();
+          showToast("✔ Account created successfully!");
+          if (role === "worker") openWorkerWizard();
+          else switchView("dashboard");
+        }
+      } catch (err) {
+        alert("Authentication Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Continue →";
+      }
+    }
+
+    async function logoutUser() {
+      await sb.auth.signOut();
+      currentSessionUser = null;
+      currentProfile = null;
+      toggleDrawer(false);
+      showToast("Logged out.");
+      switchView("home");
+    }
+
+    function openDashboardOrAuth() {
+      if (!currentSessionUser) openAuthForRole("worker");
+      else if (isAdminUser() && !currentProfile) openSecretAdmin();
+      else switchView("dashboard");
+    }
+
+    // ================= FILTERS & HOME JOB FEED =================
+    function updateCityOptions() {
+      const country = document.getElementById("filter-country").value;
+      const citySel = document.getElementById("filter-city");
+      citySel.innerHTML = `<option value="ALL">📍 All Cities</option>`;
+      if (CITIES_BY_COUNTRY[country]) {
+        CITIES_BY_COUNTRY[country].forEach(c => { citySel.innerHTML += `<option value="${c}">${c}</option>`; });
+      }
+    }
+
+    async function fetchAndRenderJobs() {
+      const { data, error } = await sb.from("jobs").select("*").eq("approved", true).order("created_at", { ascending: false });
+      if (!error && data) liveJobs = data;
+      renderJobs();
+    }
+
+    function renderJobs() {
+      const q = document.getElementById("filter-search").value.toLowerCase();
+      const country = document.getElementById("filter-country").value;
+      const city = document.getElementById("filter-city").value;
+      const sector = document.getElementById("filter-sector").value;
+
+      const filtered = liveJobs.filter(j => {
+        if (country !== "ALL" && j.country !== country) return false;
+        if (city !== "ALL" && j.city !== city) return false;
+        if (sector !== "ALL" && j.sector !== sector) return false;
+        if (q && !(j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q) || j.city.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById("job-count").textContent = filtered.length;
+      const pill = document.getElementById("active-user-pill");
+      if (currentSessionUser) {
+        const label = isAdminUser() ? "Admin (ma6343881@gmail.com)" : (currentProfile ? currentProfile.name : currentSessionUser.email);
+        pill.innerHTML = `Logged in: <strong>${label}</strong> (<button onclick="openDashboardOrAuth()" class="link-btn" style="color:var(--primary); text-decoration:underline;">Dashboard</button>)`;
+      } else {
+        pill.innerHTML = `<button onclick="openAuthForRole('worker')" class="link-btn" style="color:var(--primary);">Worker Login</button> • <button onclick="openAuthForRole('company')" class="link-btn" style="color:var(--emerald);">Company Login</button>`;
+      }
+
+      const grid = document.getElementById("jobs-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; padding:32px; color:var(--muted);">No verified active jobs match your filter right now. Check back soon or post a verified job!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(j => `
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="openCompanyProfileModal('${j.company_id}')">
+              <img src="${j.company_logo || 'https://ui-avatars.com/api/?name=Company&background=0f172a&color=38bdf8'}" style="width:44px; height:44px; border-radius:12px; object-fit:cover; border:1px solid var(--border);" />
+              <div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span style="font-size:12px; font-weight:700; color:#334155;">${j.company_name}</span>
+                  ${j.verified ? `<span class="badge badge-emerald">✔ Verified</span>` : ""}
+                </div>
+                <h3 onclick="event.stopPropagation(); openJobDetailModal('${j.id}')" style="font-size:15px; font-weight:800; margin-top:2px; cursor:pointer;">${j.title}</h3>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="badge badge-slate">📍 ${j.city}, ${j.country}</span>
+            <span class="badge badge-emerald">💰 ${j.salary}</span>
+            <span class="badge badge-sky">📅 Last Date: ${j.deadline}</span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button onclick="openOfficialPosterModal('${j.id}')" class="btn btn-soft" style="padding:6px 10px;">🪪 Official QR Poster</button>
+              <button onclick="reportJob('${j.id}')" class="link-btn" style="color:var(--rose);">🚩 Report</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button onclick="openJobDetailModal('${j.id}')" class="btn btn-outline" style="padding:6px 12px;">Details</button>
+              <button onclick="applyToJob('${j.id}')" class="btn btn-primary" style="padding:6px 14px;">Apply</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    // ================= WORKER 3-STEP PROFILE WIZARD =================
+    function openWorkerWizard() {
+      if (!currentProfile || currentProfile.role !== "worker") return;
+      document.getElementById("w-photo-preview").src = currentProfile.photo_url || "https://ui-avatars.com/api/?name=Worker&background=0284c7&color=fff";
+      document.getElementById("w-name").value = currentProfile.name || "";
+      document.getElementById("w-trade").value = currentProfile.trade || "";
+      document.getElementById("w-whatsapp").value = currentProfile.whatsapp || "";
+      document.getElementById("w-location").value = currentProfile.location || "";
+      document.getElementById("w-pref-country").value = currentProfile.pref_country || "";
+      document.getElementById("w-salary-join").value = currentProfile.salary_join || "";
+      document.getElementById("w-bio").value = currentProfile.bio || "";
+      document.getElementById("w-education").value = currentProfile.education || "";
+
+      const expList = document.getElementById("experience-list");
+      expList.innerHTML = "";
+      const exps = Array.isArray(currentProfile.experiences) && currentProfile.experiences.length ? currentProfile.experiences : [{ company: "", role: "", location: "", duration: "" }];
+      exps.forEach(ex => addExperienceRow(ex));
+
+      const certList = document.getElementById("certificate-list");
+      certList.innerHTML = "";
+      const certs = Array.isArray(currentProfile.certificates) && currentProfile.certificates.length ? currentProfile.certificates : [""];
+      certs.forEach(c => addCertificateRow(c));
+
+      goWizardStep(1);
+      switchView("worker-wizard");
+    }
+
+    function goWizardStep(step) {
+      [1, 2, 3].forEach(s => {
+        document.getElementById("wiz-step-" + s).classList.toggle("hidden", s !== step);
+        document.getElementById("wiz-ind-" + s).className = s === step ? "badge badge-sky" : "badge badge-slate";
+      });
+    }
+
+    function addExperienceRow(ex = { company: "", role: "", location: "", duration: "" }) {
+      const div = document.createElement("div");
+      div.className = "exp-row grid-2";
+      div.style.cssText = "background:#f8fafc; border:1px solid var(--border); padding:10px; border-radius:12px;";
+      div.innerHTML = `
+        <input type="text" placeholder="Company Name" value="${ex.company || ''}" class="exp-comp input" />
+        <input type="text" placeholder="Job Role / Trade" value="${ex.role || ''}" class="exp-role input" />
+        <input type="text" placeholder="City & Country" value="${ex.location || ''}" class="exp-loc input" />
+        <div style="display:flex; gap:6px;">
+          <input type="text" placeholder="Duration (e.g. 2024 - 2026)" value="${ex.duration || ''}" class="exp-dur input" />
+          <button type="button" onclick="this.closest('.exp-row').remove()" class="btn btn-rose" style="padding:6px 10px;">✕</button>
+        </div>`;
+      document.getElementById("experience-list").appendChild(div);
+    }
+
+    function addCertificateRow(val = "") {
+      const div = document.createElement("div");
+      div.className = "cert-row";
+      div.style.cssText = "display:flex; gap:6px;";
+      div.innerHTML = `
+        <input type="text" placeholder="Certificate / Diploma Name" value="${val || ''}" class="cert-val input" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn btn-rose" style="padding:6px 10px;">✕</button>`;
+      document.getElementById("certificate-list").appendChild(div);
+    }
+
+    async function handlePhotoUpload(e, imgId, fieldName) {
+      const file = e.target.files[0];
+      if (!file || !currentSessionUser) return;
+      showToast("Uploading image...");
+      const filePath = `${currentSessionUser.id}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+      const { error } = await sb.storage.from("documents").upload(filePath, file, { upsert: true });
+      if (error) {
+        // Fallback to local preview if storage bucket not created yet
+        const reader = new FileReader();
+        reader.onload = () => { document.getElementById(imgId).src = reader.result; };
+        reader.readAsDataURL(file);
+        showToast("Note: Create public 'documents' bucket in Supabase Storage for cloud photos.");
+        return;
+      }
+      const { data: pub } = sb.storage.from("documents").getPublicUrl(filePath);
+      document.getElementById(imgId).src = pub.publicUrl;
+      await sb.from("profiles").update({ [fieldName]: pub.publicUrl }).eq("id", currentSessionUser.id);
+      await syncAuthState();
+      showToast("✔ Photo saved to cloud!");
+    }
+
+    async function saveWorkerProfile() {
+      const btn = document.getElementById("save-profile-btn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const experiences = Array.from(document.querySelectorAll(".exp-row")).map(r => ({
+        company: r.querySelector(".exp-comp").value.trim(),
+        role: r.querySelector(".exp-role").value.trim(),
+        location: r.querySelector(".exp-loc").value.trim(),
+        duration: r.querySelector(".exp-dur").value.trim()
+      })).filter(x => x.company || x.role);
+
+      const certificates = Array.from(document.querySelectorAll(".cert-val")).map(i => i.value.trim()).filter(Boolean);
+
+      const updates = {
+        name: document.getElementById("w-name").value.trim() || currentProfile.name,
+        trade: document.getElementById("w-trade").value.trim(),
+        whatsapp: document.getElementById("w-whatsapp").value.trim(),
+        location: document.getElementById("w-location").value.trim(),
+        pref_country: document.getElementById("w-pref-country").value.trim(),
+        salary_join: document.getElementById("w-salary-join").value.trim(),
+        bio: document.getElementById("w-bio").value.trim(),
+        education: document.getElementById("w-education").value.trim(),
+        experiences,
+        certificates
+      };
+
+      const { error } = await sb.from("profiles").update(updates).eq("id", currentSessionUser.id);
+      btn.disabled = false;
+      btn.textContent = "✔ Save Profile & CV";
+      if (error) return alert("Error saving profile: " + error.message);
+
+      await syncAuthState();
+      showToast("✔ Your Profile & CV are saved in Supabase!");
+      switchView("dashboard");
+    }
+
+    // ================= PRIVATE DASHBOARD (WORKER & COMPANY) =================
+    async function renderDashboard() {
+      const box = document.getElementById("view-dashboard");
+      if (!currentSessionUser) return openAuthForRole("worker");
+      await syncAuthState();
+
+      if (!currentProfile && isAdminUser()) {
+        return openSecretAdmin();
+      }
+
+      if (currentProfile.role === "worker") {
+        const { data: myApps } = await sb.from("applications").select("*, jobs(*)").eq("worker_id", currentProfile.id).order("applied_at", { ascending: false });
+        const exps = Array.isArray(currentProfile.experiences) ? currentProfile.experiences : [];
+
+        box.innerHTML = `
+          <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <img src="${currentProfile.photo_url}" style="width:64px; height:64px; border-radius:16px; object-fit:cover; border:1px solid var(--border);" />
+              <div>
+                <span class="badge badge-sky">100% Private Worker Dashboard</span>
+                <h2 style="font-size:18px; font-weight:800; margin-top:4px;">${currentProfile.name}</h2>
+                <p style="font-size:12px; color:var(--muted);">${currentProfile.trade || "Trade not added yet"} • ${currentProfile.location || "Location not set"}</p>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button onclick="openWorkerWizard()" class="btn btn-primary">✏️ Edit Profile & CV</button>
+              <button onclick="openWorkerCvModal(currentProfile, true)" class="btn btn-dark">📄 Download PDF CV</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <h3 style="font-size:14px; font-weight:800; border-bottom:1px solid var(--border); padding-bottom:8px;">My Saved CV & Experience</h3>
+              <p style="font-size:12px; color:#334155;">${currentProfile.bio || "Click 'Edit Profile & CV' to add your introduction."}</p>
+              <div style="font-size:12px;"><strong>Education:</strong> ${currentProfile.education || "N/A"}</div>
+              <div style="font-size:12px;"><strong>Preferred Country:</strong> ${currentProfile.pref_country || "Any"} | <strong>Expected:</strong> ${currentProfile.salary_join || "Negotiable"}</div>
+              <div>
+                <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Work Experience (${exps.length}):</div>
+                ${exps.map(ex => `<div style="font-size:12px; background:#f8fafc; padding:8px; border-radius:10px; margin-bottom:6px;"><strong>${ex.role}</strong> at ${ex.company} (${ex.duration})</div>`).join("") || '<p style="font-size:12px; color:var(--muted);">No experience added yet.</p>'}
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <h3 style="font-size:14px; font-weight:800; border-bottom:1px solid var(--border); padding-bottom:8px;">My Applied Jobs & Receipts (${(myApps || []).length})</h3>
+              ${(myApps || []).map(a => {
+                if (!a.jobs) return "";
+                const dt = new Date(a.applied_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+                const badgeCls = a.status === "Shortlisted" ? "badge-emerald" : a.status === "Rejected" ? "badge-rose" : "badge-sky";
+                return `
+                <div style="padding:10px; border:1px solid var(--border); background:#f8fafc; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <div>
+                    <div style="font-size:12px; font-weight:800;">${a.jobs.title}</div>
+                    <div style="font-size:11px; color:var(--muted);">${a.jobs.company_name} • Applied: ${dt}</div>
+                  </div>
+                  <span class="badge ${badgeCls}">${a.status}</span>
+                </div>`;
+              }).join("") || '<p style="font-size:12px; color:var(--muted);">You have not applied to any job yet.</p>'}
+            </div>
+          </div>`;
+      } else {
+        // COMPANY / HR DASHBOARD
+        const { data: myJobs } = await sb.from("jobs").select("*").eq("company_id", currentProfile.id).order("created_at", { ascending: false });
+        const jobIds = (myJobs || []).map(j => j.id);
+        let allApps = [];
+        if (jobIds.length) {
+          const { data: appsData } = await sb.from("applications").select("*, profiles(*)").in("job_id", jobIds).order("applied_at", { ascending: false });
+          allApps = appsData || [];
+        }
+
+        box.innerHTML = `
+          <div class="card" style="padding:0; overflow:hidden;">
+            <div style="height:110px; background:#1e293b; position:relative;">
+              <img id="comp-cover-img" src="${currentProfile.cover_url}" style="width:100%; height:100%; object-fit:cover; opacity:0.85;" />
+              <label class="btn btn-dark" style="position:absolute; top:10px; right:10px; padding:5px 10px; font-size:11px; cursor:pointer;">
+                Change Cover <input type="file" accept="image/*" onchange="handlePhotoUpload(event, 'comp-cover-img', 'cover_url')" class="hidden" />
+              </label>
+            </div>
+            <div style="padding:18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <img id="comp-logo-img" src="${currentProfile.photo_url}" style="width:60px; height:60px; border-radius:16px; object-fit:cover; border:2px solid #fff; margin-top:-36px; background:#fff; box-shadow:0 4px 10px rgba(0,0,0,0.1);" />
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <h2 style="font-size:17px; font-weight:800;">${currentProfile.name}</h2>
+                    ${currentProfile.verified ? `<span class="badge badge-emerald">✔ Verified</span>` : `<span class="badge badge-amber">⏳ Pending Admin Verification</span>`}
+                  </div>
+                  <p style="font-size:12px; color:var(--muted);">${currentProfile.emp_subtype === 'hr' ? 'HR / Recruitment Team' : 'Registered Company'} • ${currentProfile.website || 'Website not set'}</p>
+                </div>
+              </div>
+              <button onclick="openPostJobAction()" class="btn btn-primary">+ Post New Job</button>
+            </div>
+          </div>
+
+          <!-- MANDATORY VERIFICATION DOCUMENTS -->
+          <div class="card" style="display:flex; flex-direction:column; gap:10px; border-color:${currentProfile.verified ? '#a7f3d0' : '#fde68a'};">
+            <h3 style="font-size:14px; font-weight:800;">1. Company / HR Verification Documents & Official Website</h3>
+            <p style="font-size:12px; color:#334155;">
+              ${currentProfile.emp_subtype === 'hr'
+                ? 'HR / Recruiter requirement: Upload your Official Company Employee ID Card & Photo. Admin approval is required before posting jobs.'
+                : 'Company requirement: Upload Company Registration / Business License copy & Official Website link. Admin approval is required before posting jobs.'}
+            </p>
+            <div class="grid-3">
+              <input id="comp-web-input" type="url" value="${currentProfile.website || ''}" placeholder="https://yourcompany.com" class="input" />
+              <input id="comp-about-input" type="text" value="${currentProfile.about || ''}" placeholder="Short company description..." class="input" />
+              <label class="btn btn-outline" style="border-style:dashed; border-color:var(--primary); color:var(--primary-dark); cursor:pointer;">
+                📎 ${currentProfile.doc_name || 'Upload License / HR ID'}
+                <input type="file" onchange="uploadEmployerDoc(event)" class="hidden" />
+              </label>
+            </div>
+            <button onclick="saveEmployerDetails()" class="btn btn-dark" style="align-self:flex-start;">Save & Submit for Admin Approval</button>
+          </div>
+
+          <!-- COMPANY POSTED JOBS & APPLICANTS -->
+          <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <h3 style="font-size:14px; font-weight:800;">2. My Posted Jobs & Applicants (${(myJobs || []).length})</h3>
+            ${(myJobs || []).map(j => {
+              const apps = allApps.filter(a => a.job_id === j.id);
+              return `
+              <div style="border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                  <div>
+                    <span class="badge ${j.approved ? 'badge-emerald' : 'badge-amber'}">${j.approved ? '✔ Live Approved' : '⏳ Pending Admin Approval'}</span>
+                    <h4 style="font-size:15px; font-weight:800; margin-top:4px;">${j.title}</h4>
+                    <div style="font-size:12px; color:var(--muted);">${j.city}, ${j.country} • ${j.salary}</div>
+                  </div>
+                  <span class="badge badge-sky">${apps.length} Applicants</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+                  ${apps.map(a => {
+                    const w = a.profiles;
+                    if (!w) return "";
+                    const dt = new Date(a.applied_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+                    return `
+                    <div style="background:#f8fafc; padding:10px; border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                      <div>
+                        <div style="font-size:12px; font-weight:800;">${w.name} — <span style="color:var(--primary);">${w.trade || 'Applicant'}</span></div>
+                        <div style="font-size:11px; color:var(--muted);">📅 Applied: <strong>${dt}</strong> • Status: <strong>${a.status}</strong></div>
+                      </div>
+                      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button onclick='openWorkerCvModal(${JSON.stringify(w).replace(/'/g, "&apos;")}, false)' class="btn btn-outline" style="padding:5px 10px;">View CV</button>
+                        <button onclick="updateAppStatus('${a.id}', 'Shortlisted')" class="btn btn-emerald" style="padding:5px 10px;">Shortlist</button>
+                        <button onclick="updateAppStatus('${a.id}', 'Rejected')" class="btn btn-rose" style="padding:5px 10px;">Reject</button>
+                        <a href="https://wa.me/${(w.whatsapp || '').replace(/[^0-9]/g, '')}" target="_blank" class="btn btn-emerald" style="padding:5px 10px;">WhatsApp</a>
+                      </div>
+                    </div>`;
+                  }).join("") || '<p style="font-size:12px; color:var(--muted);">No applications received yet.</p>'}
+                </div>
+              </div>`;
+            }).join("") || '<p style="font-size:12px; color:var(--muted);">No jobs posted yet.</p>'}
+          </div>`;
+      }
+    }
+
+    async function uploadEmployerDoc(e) {
+      const file = e.target.files[0];
+      if (!file || !currentSessionUser) return;
+      showToast("Uploading verification document...");
+      const path = `verify_${currentSessionUser.id}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+      const { error } = await sb.storage.from("documents").upload(path, file, { upsert: true });
+      let docUrl = "";
+      if (!error) {
+        const { data } = sb.storage.from("documents").getPublicUrl(path);
+        docUrl = data.publicUrl;
+      }
+      await sb.from("profiles").update({ doc_submitted: true, doc_name: file.name, doc_url: docUrl }).eq("id", currentSessionUser.id);
+      await syncAuthState();
+      showToast("✔ Verification document uploaded!");
+      renderDashboard();
+    }
+
+    async function saveEmployerDetails() {
+      const website = document.getElementById("comp-web-input").value.trim();
+      const about = document.getElementById("comp-about-input").value.trim();
+      const { error } = await sb.from("profiles").update({ website, about }).eq("id", currentSessionUser.id);
+      if (error) return alert(error.message);
+      await syncAuthState();
+      showToast("✔ Company details saved & submitted for Admin verification!");
+      renderDashboard();
+    }
+
+    function openPostJobAction() {
+      if (!currentSessionUser || !currentProfile || currentProfile.role !== "company") {
+        openAuthForRole("company");
+        return;
+      }
+      if (!currentProfile.verified) {
+        alert("⚠️ Verification Required: Please upload your Company License / HR ID Card in your dashboard and wait for Admin verification before posting a job.");
+        switchView("dashboard");
+        return;
+      }
+      switchView("post-job");
+    }
+
+    async function submitNewJob(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submit-job-btn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const payload = {
+        company_id: currentProfile.id,
+        company_name: currentProfile.name,
+        company_logo: currentProfile.photo_url,
+        company_website: currentProfile.website || "https://theworldjob.com",
+        verified: currentProfile.verified,
+        approved: false, // Strictly requires Admin approval via RLS
+        title: document.getElementById("pj-title").value.trim(),
+        sector: document.getElementById("pj-sector").value,
+        country: document.getElementById("pj-country").value,
+        city: document.getElementById("pj-city").value.trim(),
+        salary: document.getElementById("pj-salary").value.trim(),
+        hours: document.getElementById("pj-hours").value.trim(),
+        edu: document.getElementById("pj-edu").value.trim(),
+        exp: document.getElementById("pj-exp").value.trim(),
+        age: document.getElementById("pj-age").value.trim() || "20 - 45 Years",
+        certs: document.getElementById("pj-certs").value.trim() || "As per trade requirement",
+        benefits: document.getElementById("pj-benefits").value.trim() || "Standard company benefits",
+        deadline: document.getElementById("pj-deadline").value,
+        description: document.getElementById("pj-desc").value.trim()
+      };
+
+      const { error } = await sb.from("jobs").insert(payload);
+      btn.disabled = false;
+      btn.textContent = "Submit Job for Admin Approval →";
+
+      if (error) return alert("Error posting job (Make sure your company is Admin Verified): " + error.message);
+      showToast("✔ Job submitted! It will go live once Admin approves it.");
+      switchView("dashboard");
+    }
+
+    // ================= APPLY, REPORT & MODALS =================
+    async function applyToJob(jobId) {
+      if (!currentSessionUser || !currentProfile || currentProfile.role !== "worker") {
+        showToast("Please login or sign up as a Worker first to apply.");
+        openAuthForRole("worker");
+        return;
+      }
+      const { error } = await sb.from("applications").insert({ job_id: jobId, worker_id: currentProfile.id, status: "Submitted" });
+      if (error) {
+        if (error.code === "23505") return showToast("You have already applied to this job!");
+        return alert("Error applying: " + error.message);
+      }
+      showToast("✔ Application Submitted! Your full CV has been sent to the company.");
+      switchView("dashboard");
+    }
+
+    async function updateAppStatus(appId, status) {
+      const { error } = await sb.from("applications").update({ status }).eq("id", appId);
+      if (error) return alert(error.message);
+      showToast(`Status updated to ${status}`);
+      renderDashboard();
+    }
+
+    async function reportJob(jobId) {
+      const reason = prompt("Why are you reporting this job? (e.g., Asking for money / Fake offer)");
+      if (!reason) return;
+      await sb.from("reports").insert({ job_id: jobId, reason });
+      showToast("🚩 Report sent to Admin for immediate review.");
+    }
+
+    function closeModal() { document.getElementById("modal-overlay").classList.add("hidden"); }
+
+    function openJobDetailModal(jobId) {
+      const j = liveJobs.find(x => x.id === jobId);
+      if (!j) return;
+      const box = document.getElementById("modal-box");
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+          <div>
+            <span style="font-size:12px; font-weight:700; color:var(--primary);">${j.company_name} ${j.verified ? '✔' : ''}</span>
+            <h3 style="font-size:17px; font-weight:800;">${j.title}</h3>
+          </div>
+          <button onclick="closeModal()" class="btn btn-soft" style="padding:4px 10px;">✕</button>
+        </div>
+        <div class="grid-2" style="font-size:12px; background:#f8fafc; padding:12px; border-radius:12px; margin-bottom:12px;">
+          <div><strong>Location:</strong> ${j.city}, ${j.country}</div>
+          <div><strong>Salary:</strong> ${j.salary}</div>
+          <div><strong>Duty Hours:</strong> ${j.hours}</div>
+          <div><strong>Age Limit:</strong> ${j.age || 'Any'}</div>
+          <div><strong>Education:</strong> ${j.edu}</div>
+          <div><strong>Experience:</strong> ${j.exp}</div>
+          <div style="grid-column:1/-1;"><strong>Certificates / Test:</strong> ${j.certs || 'N/A'}</div>
+          <div style="grid-column:1/-1;"><strong>Benefits:</strong> ${j.benefits || 'N/A'}</div>
+          <div style="grid-column:1/-1; color:var(--rose);"><strong>Last Date to Apply:</strong> ${j.deadline}</div>
+        </div>
+        <p style="font-size:12px; color:#334155; margin-bottom:14px;">${j.description || ''}</p>
+        <div style="display:flex; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
+          <button onclick="openOfficialPosterModal('${j.id}')" class="btn btn-soft">🪪 Official QR Poster</button>
+          <button onclick="closeModal(); applyToJob('${j.id}')" class="btn btn-primary">Apply Now →</button>
+        </div>`;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    async function openCompanyProfileModal(companyId) {
+      const { data: c } = await sb.from("profiles").select("*").eq("id", companyId).maybeSingle();
+      if (!c) return;
+      const cJobs = liveJobs.filter(j => j.company_id === companyId);
+      const box = document.getElementById("modal-box");
+      box.innerHTML = `
+        <div style="position:relative;">
+          <img src="${c.cover_url || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=60'}" style="width:100%; height:110px; object-fit:cover; border-radius:12px;" />
+          <button onclick="closeModal()" class="btn btn-outline" style="position:absolute; top:8px; right:8px; padding:4px 9px;">✕</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; margin-top:-24px; padding:0 10px; margin-bottom:10px;">
+          <img src="${c.photo_url}" style="width:54px; height:54px; border-radius:14px; border:2px solid #fff; background:#fff;" />
+          <div style="padding-top:24px;">
+            <h3 style="font-size:16px; font-weight:800;">${c.name} ${c.verified ? '✔' : ''}</h3>
+            <a href="${c.website || 'https://theworldjob.com'}" target="_blank" style="font-size:12px; color:var(--primary);">${c.website || 'theworldjob.com'}</a>
+          </div>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">${c.about || "Verified Employer on TheWorldJob.com"}</p>
+        <div style="font-size:12px; font-weight:800; margin-bottom:6px;">Open Positions (${cJobs.length}):</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          ${cJobs.map(j => `<div style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; display:flex; justify-content:space-between; font-size:12px;"><span><strong>${j.title}</strong> (${j.city})</span><button onclick="openJobDetailModal('${j.id}')" class="link-btn" style="color:var(--primary);">View</button></div>`).join("")}
+        </div>`;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    // ================= OFFICIAL ANTI-TAMPER JOB POSTER WITH LIVE QR CODE =================
+    function openOfficialPosterModal(jobId) {
+      const j = liveJobs.find(x => x.id === jobId);
+      if (!j) return;
+      const box = document.getElementById("modal-box");
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;" class="no-print">
+          <span style="font-size:12px; font-weight:800;">Official Un-Editable Job Poster Card</span>
+          <button onclick="closeModal()" class="btn btn-soft" style="padding:4px 10px;">✕</button>
+        </div>
+
+        <div id="printable-area" style="border:2px solid var(--dark); border-radius:16px; overflow:hidden; background:#fff;">
+          <div style="background:var(--dark); color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between;">
+            <div style="font-weight:800; font-size:14px;">🌍 TheWorld<span style="color:#38bdf8;">Job</span>.com</div>
+            <span class="badge badge-emerald">✔ VERIFIED #${j.id.slice(0, 6).toUpperCase()}</span>
+          </div>
+          <div style="padding:14px; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+              <img src="${j.company_logo || 'https://ui-avatars.com/api/?name=Company&background=0f172a&color=38bdf8'}" crossorigin="anonymous" style="width:46px; height:46px; border-radius:12px; border:1px solid var(--border);" />
+              <div>
+                <div style="font-size:12px; font-weight:700; color:var(--primary);">${j.company_name}</div>
+                <h3 style="font-size:16px; font-weight:800;">${j.title}</h3>
+                <div style="font-size:12px; color:var(--muted);">📍 ${j.city}, ${j.country}</div>
+              </div>
+            </div>
+            <div class="grid-2" style="font-size:11px; background:#f8fafc; padding:10px; border-radius:12px; border:1px solid var(--border);">
+              <div><strong>💰 Salary:</strong> ${j.salary}</div>
+              <div><strong>⏰ Duty:</strong> ${j.hours}</div>
+              <div><strong>🎓 Education:</strong> ${j.edu}</div>
+              <div><strong>🛠 Experience:</strong> ${j.exp}</div>
+              <div><strong>🎂 Age Limit:</strong> ${j.age || 'Any'}</div>
+              <div><strong>📅 Last Date:</strong> ${j.deadline}</div>
+              <div style="grid-column:1/-1;"><strong>📜 Certificates:</strong> ${j.certs || 'N/A'}</div>
+              <div style="grid-column:1/-1;"><strong>🎁 Benefits:</strong> ${j.benefits || 'N/A'}</div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
+              <div style="font-size:11px; color:#334155;">
+                <div style="font-weight:800; color:var(--dark);">Scan QR to Verify Official Website:</div>
+                <div style="color:var(--primary); font-weight:700;">${j.company_website || 'https://theworldjob.com'}</div>
+                <div style="font-size:10px; color:#92400e; font-weight:700; margin-top:4px;">⚠️ Never pay money for visa or job.</div>
+              </div>
+              <div id="poster-qr-code" style="padding:6px; border:1px solid var(--border); border-radius:10px; background:#fff; flex-shrink:0;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;" class="no-print">
+          <button onclick="downloadPosterPng('${j.id}')" class="btn btn-emerald">📥 Save Poster (PNG)</button>
+          <button onclick="window.print()" class="btn btn-dark">🖨 Print / Save PDF</button>
+        </div>`;
+
+      document.getElementById("modal-overlay").classList.remove("hidden");
+      setTimeout(() => {
+        const qrContainer = document.getElementById("poster-qr-code");
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, { text: j.company_website || "https://theworldjob.com", width: 72, height: 72 });
+      }, 60);
+    }
+
+    function downloadPosterPng(jobId) {
+      const target = document.getElementById("printable-area");
+      html2canvas(target, { useCORS: true, scale: 2 }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = `TheWorldJob-${jobId.slice(0, 6)}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+
+    function openWorkerCvModal(w, autoPrint) {
+      if (!w) return;
+      const exps = Array.isArray(w.experiences) ? w.experiences : [];
+      const certs = Array.isArray(w.certificates) ? w.certificates : [];
+      const box = document.getElementById("modal-box");
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;" class="no-print">
+          <span style="font-size:12px; font-weight:800;">Official Worker CV</span>
+          <button onclick="closeModal()" class="btn btn-soft" style="padding:4px 10px;">✕</button>
+        </div>
+        <div id="printable-area" style="border:1px solid #cbd5e1; border-radius:16px; padding:18px; background:#fff; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+            <img src="${w.photo_url}" style="width:60px; height:60px; border-radius:14px; object-fit:cover; border:1px solid var(--border);" />
+            <div>
+              <h3 style="font-size:17px; font-weight:800;">${w.name}</h3>
+              <div style="font-size:12px; font-weight:700; color:var(--primary);">${w.trade || ''}</div>
+              <div style="font-size:11px; color:var(--muted);">📍 ${w.location || ''} | 📱 ${w.whatsapp || ''}</div>
+            </div>
+          </div>
+          <p style="font-size:12px; color:#334155;">${w.bio || ''}</p>
+          <div style="font-size:12px;"><strong>Education:</strong> ${w.education || 'N/A'}</div>
+          <div style="font-size:12px;"><strong>Preferred Country:</strong> ${w.pref_country || 'Any'} | <strong>Availability:</strong> ${w.salary_join || 'Immediate'}</div>
+          <div>
+            <div style="font-size:12px; font-weight:800; margin-bottom:4px;">Work Experience:</div>
+            ${exps.map(ex => `<div style="font-size:12px; border-left:3px solid var(--primary); padding-left:8px; margin-bottom:6px;"><strong>${ex.role}</strong> — ${ex.company} (${ex.location}, ${ex.duration})</div>`).join("") || '<div style="font-size:12px; color:var(--muted);">Fresher</div>'}
+          </div>
+          <div>
+            <div style="font-size:12px; font-weight:800; margin-bottom:4px;">Certificates & Diplomas:</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">${certs.map(c => `<span class="badge badge-slate">${c}</span>`).join("") || 'None'}</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:10px;" class="no-print">
+          <button onclick="window.print()" class="btn btn-dark">🖨 Print / Save PDF CV</button>
+        </div>`;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+      if (autoPrint) setTimeout(() => window.print(), 300);
+    }
+
+    // ================= AI COACH, WHATSAPP & REVIEWS =================
+    function analyzeToolPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("ai-tool-img").src = reader.result;
+        document.getElementById("ai-photo-preview-box").classList.remove("hidden");
+        const fn = file.name.toLowerCase();
+        let topic = "centrifugal_pump";
+        if (fn.includes("valve")) topic = "gate_valve";
+        if (fn.includes("flange") || fn.includes("gasket")) topic = "flange_gasket";
+        askAiCoach(topic, true);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function askAiCoach(type, fromPhoto = false) {
+      const out = document.getElementById("ai-coach-output");
+      const customQ = document.getElementById("ai-question-input").value.trim();
+      const map = {
+        pump_open: `<div style="font-weight:800; color:#0c4a6e;">🔧 انٹرویو سوال: کسی پمپ (Pump) کو کھولنے سے پہلے سب سے پہلے کیا کریں گے؟</div><div class="urdu"><p><strong>1. سیفٹی اور پرمٹ (PTW & LOTO):</strong> سب سے پہلے آپریشن ٹیم سے کام کا پرمٹ (<strong>Permit to Work - PTW</strong>) لیں گے اور موٹر کی پاور بند کروا کر <strong>LOTO (Lockout / Tagout)</strong> لگائیں گے۔</p><p><strong>2. آئسولیشن اور ڈریننگ:</strong> پمپ کے <strong>Suction</strong> اور <strong>Discharge Valves</strong> مکمل بند کریں گے، پریشر گیج پر زیرو پریشر چیک کریں گے اور ڈرین پلگ کھول کر مائع خارج کریں گے۔</p><p><strong>3. مارکنگ اور ڈس مینٹلنگ:</strong> کپلنگ الگ کریں گے، کیسنگ پر میچ مارکنگ کریں گے اور ترتیب وار بولٹس کھولیں گے۔</p></div>`,
+        centrifugal_pump: `<div style="font-weight:800; color:#0c4a6e;">${fromPhoto ? '📸 تصویر کی شناخت:' : '⚙️'} Centrifugal Pump (سینٹری فیوگل پمپ)</div><div class="urdu"><p><strong>1. مقصد (Purpose):</strong> موٹر کی مکینیکل توانائی کو پریشر اور فلو میں تبدیل کر کے مائع کو پائپ لائن میں آگے دھکیلنا۔</p><p><strong>2. مین پارٹس:</strong> <strong>Impeller</strong>، <strong>Casing / Volute</strong>، <strong>Shaft & Sleeve</strong>، <strong>Mechanical Seal / Gland Packing</strong>، <strong>Bearings</strong> اور <strong>Coupling</strong>۔</p></div>`,
+        gate_valve: `<div style="font-weight:800; color:#0c4a6e;">🚰 Gate Valve بمقابلہ Globe Valve</div><div class="urdu"><p><strong>Gate Valve:</strong> پائپ لائن کو مکمل بند یا مکمل کھولنے (On/Off Isolation) کے لیے استعمال ہوتا ہے، فلو کنٹرول کے لیے نہیں۔</p><p><strong>Globe Valve:</strong> فلو کو کم یا زیادہ کنٹرول (Throttling / Regulating) کرنے کے لیے استعمال ہوتا ہے اور اس کی باڈی پر تیر (Arrow) کا نشان ہوتا ہے۔</p></div>`,
+        flange_gasket: `<div style="font-weight:800; color:#0c4a6e;">🔩 Flange Alignment & Gasket Tightening</div><div class="urdu"><p>فلینج کے چہرے صاف کریں، درست کلاس کا نیا گیسکٹ رکھیں اور بولٹس کو ہمیشہ <strong>کراس پیٹرن (1-3-2-4)</strong> میں ٹارک رینچ سے مرحلہ وار ٹائٹ کریں تاکہ لیکیج نہ ہو۔</p></div>`
+      };
+      if (type === "custom") {
+        if (!customQ) return;
+        out.innerHTML = `<div style="font-weight:800;">سوال: ${customQ}</div><div class="urdu"><p><strong>انٹرویو گائیڈ:</strong> انٹرویو میں جواب دیتے وقت سب سے پہلے <strong>PTW، PPEs اور LOTO</strong> سیفٹی اصولوں کا ذکر کریں، پھر آئسولیشن، درست ٹولز کے انتخاب، ترتیب وار فٹنگ اور آخر میں ٹیسٹنگ و ہاؤس کیپنگ کا طریقہ بیان کریں۔</p></div>`;
+      } else {
+        out.innerHTML = map[type] || map.centrifugal_pump;
+      }
+    }
+
+    function renderWhatsAppHub() {
+      document.getElementById("whatsapp-groups-grid").innerHTML = WHATSAPP_GROUPS.map(g => `
+        <div class="card" style="background:#ecfdf5; border-color:#a7f3d0; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div style="font-size:13px; font-weight:800;">${g.title}</div>
+          <a href="${g.link}" target="_blank" class="btn btn-emerald" style="align-self:flex-start;">Join Official Group →</a>
+        </div>`).join("");
+    }
+
+    async function fetchAndRenderReviews() {
+      const { data } = await sb.from("reviews").select("*").order("created_at", { ascending: false });
+      liveReviews = data || [];
+      const list = document.getElementById("reviews-list");
+      if (!liveReviews.length) {
+        list.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Be the first to share your experience with TheWorldJob.com above!</div>`;
+        return;
+      }
+      list.innerHTML = liveReviews.map(r => `
+        <div class="card" style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13px;">${r.author_name}</strong>
+            <span style="font-size:12px;">${"⭐".repeat(r.rating)}</span>
+          </div>
+          <div style="font-size:11px; color:var(--primary); font-weight:700;">${r.role_country}</div>
+          <p style="font-size:12px; color:#334155;">"${r.review_text}"</p>
+        </div>`).join("");
+    }
+
+    async function submitNewReview(e) {
+      e.preventDefault();
+      const btn = document.getElementById("rev-submit-btn");
+      btn.disabled = true;
+      const payload = {
+        author_name: document.getElementById("rev-name").value.trim(),
+        role_country: document.getElementById("rev-role").value.trim(),
+        rating: parseInt(document.getElementById("rev-stars").value, 10),
+        review_text: document.getElementById("rev-text").value.trim()
+      };
+      const { error } = await sb.from("reviews").insert(payload);
+      btn.disabled = false;
+      if (error) return alert(error.message);
+      e.target.reset();
+      showToast("⭐ Thank you! Your review is now live.");
+      await fetchAndRenderReviews();
+    }
+
+    // ================= SECRET ADMIN CONTROL PANEL (RLS ENFORCED) =================
+    async function renderAdminPanel() {
+      const box = document.getElementById("admin-content");
+      box.innerHTML = `<div class="card">Loading live Supabase data...</div>`;
+
+      const [{ data: companies }, { data: allJobs }, { data: allRevs }, { data: reports }] = await Promise.all([
+        sb.from("profiles").select("*").eq("role", "company").order("created_at", { ascending: false }),
+        sb.from("jobs").select("*").order("created_at", { ascending: false }),
+        sb.from("reviews").select("*").order("created_at", { ascending: false }),
+        sb.from("reports").select("*").order("created_at", { ascending: false })
+      ]);
+
+      box.innerHTML = `
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <h3 style="font-size:14px; font-weight:800;">1. Company & HR Verification (${(companies || []).length})</h3>
+          ${(companies || []).map(c => `
+            <div style="padding:10px; border:1px solid var(--border); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px;">
+              <div>
+                <strong>${c.name}</strong> (${c.emp_subtype === 'hr' ? 'HR Team' : 'Company'}) — Doc: <span style="color:var(--primary);">${c.doc_name || 'None'}</span>
+                ${c.doc_url ? `<a href="${c.doc_url}" target="_blank" style="color:var(--emerald); font-weight:700; margin-left:6px;">[View File]</a>` : ''}
+              </div>
+              <button onclick="adminToggleVerify('${c.id}', ${!c.verified})" class="btn ${c.verified ? 'btn-emerald' : 'btn-primary'}" style="padding:6px 12px;">
+                ${c.verified ? '✔ Verified (Revoke)' : 'Approve & Verify'}
+              </button>
+            </div>`).join("") || '<p style="font-size:12px; color:var(--muted);">No companies registered yet.</p>'}
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <h3 style="font-size:14px; font-weight:800;">2. All Jobs Approval & WhatsApp Share (${(allJobs || []).length})</h3>
+          ${(allJobs || []).map(j => `
+            <div style="padding:10px; border:1px solid var(--border); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px;">
+              <div><strong>${j.title}</strong> — ${j.company_name} (${j.city}, ${j.country})</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button onclick="adminToggleJob('${j.id}', ${!j.approved})" class="btn ${j.approved ? 'btn-emerald' : 'btn-primary'}" style="padding:5px 10px;">
+                  ${j.approved ? '✔ Live' : 'Approve Job'}
+                </button>
+                <button onclick='copyWhatsAppBroadcast(${JSON.stringify(j).replace(/'/g, "&apos;")})' class="btn btn-soft" style="padding:5px 10px;">Copy WA Post</button>
+                <button onclick="adminDeleteJob('${j.id}')" class="btn btn-rose" style="padding:5px 10px;">Delete</button>
+              </div>
+            </div>`).join("") || '<p style="font-size:12px; color:var(--muted);">No jobs submitted yet.</p>'}
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <h3 style="font-size:14px; font-weight:800;">3. Reviews & Scam Reports (${(reports || []).length} Reports)</h3>
+          ${(reports || []).map(r => `<div style="font-size:12px; background:var(--rose-soft); color:var(--rose); padding:8px; border-radius:10px;">🚩 Job ${r.job_id}: ${r.reason}</div>`).join("")}
+          ${(allRevs || []).map(r => `
+            <div style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+              <span><strong>${r.author_name}:</strong> "${r.review_text}"</span>
+              <button onclick="adminDeleteReview('${r.id}')" class="btn btn-rose" style="padding:4px 8px;">Delete</button>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    async function adminToggleVerify(id, status) {
+      const { error } = await sb.from("profiles").update({ verified: status }).eq("id", id);
+      if (error) return alert(error.message);
+      showToast("Company verification updated!");
+      renderAdminPanel();
+    }
+
+    async function adminToggleJob(id, status) {
+      const { error } = await sb.from("jobs").update({ approved: status }).eq("id", id);
+      if (error) return alert(error.message);
+      showToast("Job approval updated!");
+      renderAdminPanel();
+    }
+
+    async function adminDeleteJob(id) {
+      const { error } = await sb.from("jobs").delete().eq("id", id);
+      if (error) return alert(error.message);
+      showToast("Job deleted.");
+      renderAdminPanel();
+    }
+
+    async function adminDeleteReview(id) {
+      const { error } = await sb.from("reviews").delete().eq("id", id);
+      if (error) return alert(error.message);
+      showToast("Review removed.");
+      renderAdminPanel();
+    }
+
+    function copyWhatsAppBroadcast(j) {
+      const msg = `🌍 *TheWorldJob.com — Verified Job Alert*
+
+🏢 *Company:* ${j.company_name} ✔
+💼 *Position:* ${j.title}
+📍 *Location:* ${j.city}, ${j.country}
+💰 *Salary:* ${j.salary}
+🎓 *Education:* ${j.edu}
+🛠 *Experience:* ${j.exp}
+🎁 *Benefits:* ${j.benefits || 'Standard'}
+📅 *Last Date:* ${j.deadline}
+
+👉 *Apply & Verify Official QR Poster:* https://theworldjob.com
+⚠️ _Never pay money for a job or visa._`;
+      navigator.clipboard.writeText(msg);
+      showToast("✔ Formatted WhatsApp message copied!");
+    }
+
+    // ================= INIT =================
+    window.addEventListener("DOMContentLoaded", async () => {
+      updateCityOptions();
+      await syncAuthState();
+      await fetchAndRenderJobs();
+      if (new URLSearchParams(window.location.search).get("admin") === "true") {
+        openSecretAdmin();
+      }
+    });
+  </script>
+</body>
+</html>
