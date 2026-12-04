@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="TheWorldJob" />
   <title>TheWorldJob.com — Global & Local Employment Portal</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -707,6 +708,30 @@
     </div>
 
     <!-- 10. STRICT RLS ADMIN CONTROL CENTER (SOLE ADMIN: ma6343881@gmail.com — ACCESSIBLE ONLY VIA ?admin=true) -->
+    <div id="view-employers" class="hidden card" style="max-width:900px; margin:0 auto; display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="font-size:17px; font-weight:800;">🏢 Employers &amp; Recruiters</h2>
+        <button onclick="switchView('home')" class="btn btn-soft" style="padding:5px 10px;">✕ Back</button>
+      </div>
+      <div class="filter-bar" style="grid-template-columns:1fr 160px;">
+        <input id="emp-search" oninput="filterEmployers()" class="input" type="text" placeholder="Search company or recruiter name..." />
+        <select id="emp-type" onchange="filterEmployers()" class="select">
+          <option value="ALL">All</option><option value="company">Companies</option><option value="hr">HR / Recruiters</option>
+        </select>
+      </div>
+      <div style="font-size:11px; color:var(--muted);">Only admin-verified employers are listed.</div>
+      <div id="employers-grid" class="grid-2"></div>
+    </div>
+
+    <div id="view-workers" class="hidden card" style="max-width:900px; margin:0 auto; display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="font-size:17px; font-weight:800;">👷 Workers CV Directory</h2>
+        <button onclick="switchView('home')" class="btn btn-soft" style="padding:5px 10px;">✕ Back</button>
+      </div>
+      <input id="wk-search" oninput="filterWorkers()" class="input" type="text" placeholder="Search by name, trade or city..." />
+      <div id="workers-grid" class="grid-2"></div>
+    </div>
+
     <div id="view-admin" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
       <div style="background:var(--dark); color:#fff; border-radius:16px; padding:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
         <div>
@@ -760,6 +785,12 @@
           <button onclick="toggleDrawer(false); switchView('whatsapp')" class="nav-btn">
             <span>💬</span><span data-i18n="nav_whatsapp">WhatsApp Community</span>
           </button>
+          <button onclick="toggleDrawer(false); switchView('employers')" class="nav-btn">
+            <span>🏢</span><span data-i18n="nav_employers">Employers &amp; Recruiters</span>
+          </button>
+          <button onclick="toggleDrawer(false); switchView('workers')" class="nav-btn">
+            <span>👷</span><span data-i18n="nav_workers">Workers Directory</span>
+          </button>
           <button onclick="toggleDrawer(false); switchView('ai-coach')" class="nav-btn highlight-sky">
             <span>🤖</span><span data-i18n="nav_ai">AI Interview Assistant</span>
           </button>
@@ -807,6 +838,8 @@
         safety_prefix: "⚠️ Safety Alert:", safety_text: "Never pay money for a job or visa.",
         brand_sub: "Global & Local Employment Hub", post_job: "+ Post Job",
         install_app_btn: "Install App",
+        nav_employers: "Employers & Recruiters",
+        nav_workers: "Workers Directory",
         install_guide_title: "Install TheWorldJob.com App",
         install_guide_steps: "1. Tap your browser menu (⋮ or Share icon).\n2. Select 'Add to Home screen' or 'Install app'.\n3. Open TheWorldJob.com directly from your home screen anytime!",
         hero_title: "Our mission is to provide employment opportunities to everyone",
@@ -852,6 +885,8 @@
         safety_prefix: "⚠️ حفاظتی انتباہ:", safety_text: "نوکری یا ویزا کے نام پر کسی کو ہرگز پیسے نہ دیں۔",
         brand_sub: "عالمی اور مقامی روزگار مرکز", post_job: "+ جاب پوسٹ کریں",
         install_app_btn: "ایپ انسٹال کریں",
+        nav_employers: "کمپنیاں اور ریکروٹرز",
+        nav_workers: "ورکرز ڈائریکٹری",
         install_guide_title: "TheWorldJob.com ایپ انسٹال کریں",
         install_guide_steps: "1. اپنے براؤزر کے مینیو (⋮ یا Share بٹن) پر کلک کریں۔\n2. 'Add to Home screen' یا 'Install app' منتخب کریں۔\n3. اب اپنی ہوم اسکرین سے براہِ راست ایپ کھولیں!",
         hero_title: "ہمارا مقصد تمام لوگوں کو روزگار (جاب) فراہم کرنا ہے",
@@ -942,6 +977,8 @@
         safety_prefix: "⚠️ تنبيه أمني:", safety_text: "لا تدفع أي أموال مقابل وظيفة أو تأشيرة أبداً.",
         brand_sub: "مركز التوظيف العالمي والمحلي", post_job: "+ نشر وظيفة",
         install_app_btn: "تثبيت التطبيق",
+        nav_employers: "أصحاب العمل والمُوظِّفون",
+        nav_workers: "دليل العمال",
         install_guide_title: "تثبيت تطبيق TheWorldJob.com",
         install_guide_steps: "1. اضغط على قائمة المتصفح (⋮ أو أيقونة المشاركة).\n2. اختر 'إضافة إلى الشاشة الرئيسية' أو 'تثبيت التطبيق'.\n3. افتح التطبيق مباشرة من شاشتك الرئيسية!",
         hero_title: "هدفنا توفير فرص العمل للجميع",
@@ -987,6 +1024,8 @@
         safety_prefix: "⚠️ هشدار امنیتی:", safety_text: "هرگز بابت شغل یا ویزا به کسی پول ندهید.",
         brand_sub: "مرکز کاریابی جهانی و محلی", post_job: "+ ثبت آگهی شغل",
         install_app_btn: "نصب اپلیکیشن",
+        nav_employers: "کارفرمایان و استخدام‌کنندگان",
+        nav_workers: "فهرست کارگران",
         install_guide_title: "نصب اپلیکیشن TheWorldJob.com",
         install_guide_steps: "1. منوی مرورگر (⋮ یا دکمه Share) را بزنید.\n2. گزینه 'Add to Home screen' یا 'Install app' را انتخاب کنید.\n3. اپلیکیشن را مستقیماً از صفحه اصلی باز کنید!",
         hero_title: "هدف ما فراهم کردن فرصت شغلی برای همه است",
@@ -1032,6 +1071,8 @@
         safety_prefix: "⚠️ सुरक्षा चेतावनी:", safety_text: "नौकरी या वीज़ा के नाम पर किसी को भी पैसे न दें।",
         brand_sub: "वैश्विक और स्थानीय रोजगार केंद्र", post_job: "+ जॉब पोस्ट करें",
         install_app_btn: "ऐप इंस्टॉल करें",
+        nav_employers: "नियोक्ता और रिक्रूटर",
+        nav_workers: "कामगार डायरेक्टरी",
         install_guide_title: "TheWorldJob.com ऐप इंस्टॉल करें",
         install_guide_steps: "1. ब्राउज़र मेनू (⋮ या Share आइकन) पर टैप करें।\n2. 'Add to Home screen' या 'Install app' चुनें।\n3. अपनी होम स्क्रीन से सीधे ऐप खोलें!",
         hero_title: "हमारा उद्देश्य सभी लोगों को रोजगार प्रदान करना है",
@@ -1077,6 +1118,8 @@
         safety_prefix: "⚠️ নিরাপত্তা সতর্কতা:", safety_text: "চাকরি বা ভিসার নামে কাউকে কখনো টাকা দেবেন না।",
         brand_sub: "বৈশ্বিক ও স্থানীয় কর্মসংস্থান কেন্দ্র", post_job: "+ জব পোস্ট করুন",
         install_app_btn: "অ্যাপ ইনস্টল করুন",
+        nav_employers: "নিয়োগকর্তা ও রিক্রুটার",
+        nav_workers: "কর্মী ডিরেক্টরি",
         install_guide_title: "TheWorldJob.com অ্যাপ ইনস্টল করুন",
         install_guide_steps: "১. ব্রাউজার মেনুতে (⋮ বা Share আইকন) ট্যাপ করুন।\n২. 'Add to Home screen' বা 'Install app' নির্বাচন করুন।\n৩. হোম স্ক্রিন থেকে সরাসরি অ্যাপ খুলুন!",
         hero_title: "আমাদের লক্ষ্য সকল মানুষকে কর্মসংস্থান প্রদান করা",
@@ -1282,12 +1325,16 @@
       jobs: [],
       reviews: [],
       savedJobs: JSON.parse(localStorage.getItem("twj_saved_jobs") || "[]"),
-      geminiApiKey: localStorage.getItem("twj_admin_gemini_key") || "",
       pendingSignupData: null
     };
 
     function isSoleAdmin() {
       return appState.sessionUser && (appState.sessionUser.email || "").toLowerCase() === ADMIN_EMAIL;
+    }
+
+    // Escape user-written text before it is placed into HTML (stops script injection)
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function showToast(msg) {
@@ -1305,7 +1352,7 @@
         appState.sessionUser = data.session.user;
         await loadUserProfile();
       }
-      await loadGeminiKeyFromCloud();
+      try { localStorage.removeItem("twj_admin_gemini_key"); } catch (e) {}
       await fetchApprovedJobs();
       if (new URLSearchParams(window.location.search).get("admin") === "true") {
         openAdminPanelIfAuthorized();
@@ -1316,27 +1363,6 @@
       if (!appState.sessionUser) { appState.profile = null; return; }
       const { data } = await sb.from("profiles").select("*").eq("id", appState.sessionUser.id).maybeSingle();
       appState.profile = data || null;
-    }
-
-    async function loadGeminiKeyFromCloud() {
-      try {
-        const { data } = await sb.from("profiles").select("website").eq("email", ADMIN_EMAIL).maybeSingle();
-        if (data && data.website && data.website.startsWith("AIza")) {
-          appState.geminiApiKey = data.website.trim();
-          localStorage.setItem("twj_admin_gemini_key", appState.geminiApiKey);
-        }
-      } catch (e) {}
-    }
-
-    async function saveAdminGeminiKey() {
-      if (!isSoleAdmin()) return;
-      const key = document.getElementById("admin-gemini-key-input").value.trim();
-      appState.geminiApiKey = key;
-      localStorage.setItem("twj_admin_gemini_key", key);
-      if (appState.sessionUser) {
-        await sb.from("profiles").update({ website: key }).eq("id", appState.sessionUser.id);
-      }
-      showToast(key ? "✔ Admin Gemini AI Key saved & active!" : "AI Key cleared.");
     }
 
     function openAuthForRole(role) {
@@ -1586,12 +1612,14 @@
     }
 
     function switchView(viewName) {
-      const views = ["home", "auth", "worker-wizard", "dashboard", "post-job", "ai-coach", "whatsapp", "reviews", "legal", "admin"];
+      const views = ["home", "auth", "worker-wizard", "dashboard", "post-job", "ai-coach", "whatsapp", "reviews", "legal", "admin", "employers", "workers"];
       views.forEach(v => document.getElementById("view-" + v).classList.add("hidden"));
       document.getElementById("view-" + viewName).classList.remove("hidden");
       if (viewName === "home") fetchApprovedJobs();
       if (viewName === "dashboard") renderDashboard();
       if (viewName === "whatsapp") renderWhatsAppHub();
+      if (viewName === "employers") renderEmployersDirectory();
+      if (viewName === "workers") renderWorkersDirectory();
       if (viewName === "reviews") renderReviewsPage();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1607,8 +1635,8 @@
         box.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between;">
             <div>
-              <strong style="font-size:13px;">${name}</strong>
-              <div style="font-size:11px; color:var(--primary); font-weight:700; text-transform:uppercase;">${role}</div>
+              <strong style="font-size:13px;">${esc(name)}</strong>
+              <div style="font-size:11px; color:var(--primary); font-weight:700; text-transform:uppercase;">${esc(role)}</div>
             </div>
             <button onclick="logoutUser()" class="btn btn-rose" style="padding:5px 10px;">${t("logout_btn")}</button>
           </div>`;
@@ -1678,10 +1706,10 @@
               <img src="${compLogo}" onerror="this.src='https://ui-avatars.com/api/?name=Company&background=0f172a&color=38bdf8'" style="width:44px; height:44px; border-radius:12px; object-fit:cover; border:1px solid var(--border);" />
               <div>
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <span style="font-size:12px; font-weight:700; color:#334155;">${compName}</span>
+                  <span style="font-size:12px; font-weight:700; color:#334155;">${esc(compName)}</span>
                   ${p.verified ? `<span class="badge badge-emerald">✔ Verified</span>` : ""}
                 </div>
-                <h3 onclick="event.stopPropagation(); openJobDetailModal('${j.id}')" style="font-size:15px; font-weight:800; margin-top:2px; cursor:pointer;">${j.title}</h3>
+                <h3 onclick="event.stopPropagation(); openJobDetailModal('${j.id}')" style="font-size:15px; font-weight:800; margin-top:2px; cursor:pointer;">${esc(j.title)}</h3>
               </div>
             </div>
             <button onclick="toggleSaveJob('${j.id}')" class="btn ${isSaved ? 'badge-amber' : 'btn-outline'}" style="padding:5px 9px;">
@@ -1690,8 +1718,8 @@
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <span class="badge badge-slate">📍 ${j.city}, ${j.country}</span>
-            <span class="badge badge-emerald">💰 ${j.salary}</span>
+            <span class="badge badge-slate">📍 ${esc(j.city)}, ${esc(j.country)}</span>
+            <span class="badge badge-emerald">💰 ${esc(j.salary)}</span>
             <span class="badge badge-sky">📅 ${j.deadline}</span>
           </div>
 
@@ -1717,6 +1745,27 @@
       if (error) throw error;
       const { data } = sb.storage.from("documents").getPublicUrl(filePath);
       return data.publicUrl;
+    }
+
+    // Sensitive documents (licence, ID card) go to a PRIVATE bucket and are opened with short-lived signed links
+    async function uploadPrivateDoc(file, folder) {
+      const ext = (file.name.split(".").pop() || "dat").replace(/[^a-z0-9]/gi, "");
+      const filePath = `${folder}/${appState.sessionUser.id}_${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from("private-docs").upload(filePath, file, { upsert: false });
+      if (error) throw error;
+      return filePath;
+    }
+    async function openPrivateDoc(pathOrUrl) {
+      if (!pathOrUrl) return;
+      let path = pathOrUrl, bucket = "private-docs";
+      if (/^https?:/i.test(pathOrUrl)) {            // old public links saved before this update
+        const m = pathOrUrl.match(/\/object\/public\/([^/]+)\/(.+)$/);
+        if (!m) return window.open(pathOrUrl, "_blank");
+        bucket = m[1]; path = decodeURIComponent(m[2]);
+      }
+      const { data, error } = await sb.storage.from(bucket).createSignedUrl(path, 120);
+      if (error || !data) return showToast("⚠️ Could not open file");
+      window.open(data.signedUrl, "_blank");
     }
 
     async function uploadProfileImage(e, imgId, column) {
@@ -1774,11 +1823,11 @@
       div.className = "exp-row grid-2";
       div.style.cssText = "background:#f8fafc; border:1px solid var(--border); padding:10px; border-radius:12px;";
       div.innerHTML = `
-        <input type="text" placeholder="Company Name" value="${ex.company || ''}" class="exp-comp input" />
-        <input type="text" placeholder="Job Role / Trade" value="${ex.role || ''}" class="exp-role input" />
-        <input type="text" placeholder="City & Country" value="${ex.location || ''}" class="exp-loc input" />
+        <input type="text" placeholder="Company Name" value="${esc(ex.company || '')}" class="exp-comp input" />
+        <input type="text" placeholder="Job Role / Trade" value="${esc(ex.role || '')}" class="exp-role input" />
+        <input type="text" placeholder="City & Country" value="${esc(ex.location || '')}" class="exp-loc input" />
         <div style="display:flex; gap:6px;">
-          <input type="text" placeholder="Duration (e.g. 2024 - 2026)" value="${ex.duration || ''}" class="exp-dur input" />
+          <input type="text" placeholder="Duration (e.g. 2024 - 2026)" value="${esc(ex.duration || '')}" class="exp-dur input" />
           <button type="button" onclick="this.closest('.exp-row').remove()" class="btn btn-rose">✕</button>
         </div>`;
       document.getElementById("experience-list").appendChild(div);
@@ -1866,8 +1915,8 @@
               <img src="${u.photo_url}" style="width:60px; height:60px; border-radius:16px; object-fit:cover; border:1px solid var(--border);" />
               <div>
                 <span class="badge badge-sky">100% Private Worker Dashboard</span>
-                <h2 style="font-size:17px; font-weight:800; margin-top:2px;">${u.name}</h2>
-                <div style="font-size:12px; color:var(--muted);">${u.trade || "Trade not added yet"} • ${u.location || "Location not set"}</div>
+                <h2 style="font-size:17px; font-weight:800; margin-top:2px;">${esc(u.name)}</h2>
+                <div style="font-size:12px; color:var(--muted);">${esc(u.trade || "Trade not added yet")} • ${esc(u.location || "Location not set")}</div>
               </div>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -1879,12 +1928,12 @@
           <div class="grid-2">
             <div class="card" style="display:flex; flex-direction:column; gap:10px;">
               <h3 style="font-size:14px; font-weight:800; border-bottom:1px solid var(--border); padding-bottom:8px;">My Saved CV & Experience</h3>
-              <p style="font-size:12px; color:#475569;">${u.bio || "Click 'Edit Profile & CV' to add your introduction."}</p>
-              <div style="font-size:12px;"><strong>Education:</strong> ${u.education || "N/A"}</div>
-              <div style="font-size:12px;"><strong>Preferred Country:</strong> ${u.pref_country || "Any"} | <strong>Expected:</strong> ${u.salary_join || "Negotiable"}</div>
+              <p style="font-size:12px; color:#475569;">${esc(u.bio || "Click 'Edit Profile & CV' to add your introduction.")}</p>
+              <div style="font-size:12px;"><strong>Education:</strong> ${esc(u.education || "N/A")}</div>
+              <div style="font-size:12px;"><strong>Preferred Country:</strong> ${esc(u.pref_country || "Any")} | <strong>Expected:</strong> ${esc(u.salary_join || "Negotiable")}</div>
               <div>
                 <div style="font-size:12px; font-weight:700; margin-bottom:4px;">Work Experience (${exps.length}):</div>
-                ${exps.map(ex => `<div style="font-size:12px; background:#f8fafc; padding:8px; border-radius:10px; margin-bottom:4px;"><strong>${ex.role}</strong> at ${ex.company} (${ex.duration})</div>`).join("") || '<div style="font-size:12px; color:var(--muted);">No experience added yet.</div>'}
+                ${exps.map(ex => `<div style="font-size:12px; background:#f8fafc; padding:8px; border-radius:10px; margin-bottom:4px;"><strong>${esc(ex.role)}</strong> at ${esc(ex.company)} (${esc(ex.duration)})</div>`).join("") || '<div style="font-size:12px; color:var(--muted);">No experience added yet.</div>'}
               </div>
             </div>
 
@@ -1898,7 +1947,7 @@
                 <div style="padding:10px; border:1px solid var(--border); border-radius:12px; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                   <div>
                     <div style="font-size:13px; font-weight:700;">${jobTitle}</div>
-                    <div style="font-size:11px; color:var(--muted);">${compName} • Applied: ${dt}</div>
+                    <div style="font-size:11px; color:var(--muted);">${esc(compName)} • Applied: ${dt}</div>
                   </div>
                   <span class="badge ${a.status === 'Shortlisted' ? 'badge-emerald' : a.status === 'Rejected' ? 'badge-amber' : 'badge-sky'}">${a.status}</span>
                 </div>`;
@@ -1923,10 +1972,10 @@
                 <img id="comp-logo-img" src="${u.photo_url}" style="width:58px; height:58px; border-radius:16px; object-fit:cover; border:2px solid #fff; margin-top:-36px; background:#fff;" />
                 <div>
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <h2 style="font-size:17px; font-weight:800;">${u.name}</h2>
+                    <h2 style="font-size:17px; font-weight:800;">${esc(u.name)}</h2>
                     ${u.verified ? `<span class="badge badge-emerald">✔ Verified</span>` : `<span class="badge badge-amber">⏳ Pending Admin Verification</span>`}
                   </div>
-                  <div style="font-size:12px; color:var(--muted);">${u.emp_subtype === 'hr' ? 'HR / Recruitment Team' : 'Registered Company'} • ${u.website || 'Website not set'}</div>
+                  <div style="font-size:12px; color:var(--muted);">${u.emp_subtype === 'hr' ? 'HR / Recruitment Team' : 'Registered Company'} • ${esc(u.website || 'Website not set')}</div>
                 </div>
               </div>
               <button onclick="openPostJobAction()" class="btn btn-primary">${t("post_job")}</button>
@@ -1936,13 +1985,21 @@
           <div class="card" style="display:flex; flex-direction:column; gap:10px;">
             <h3 style="font-size:14px; font-weight:800;">1. Company / HR Verification Documents & Official Website</h3>
             <div class="grid-3">
-              <input id="comp-web-input" type="url" value="${u.website || ''}" placeholder="https://yourcompany.com" class="input" />
-              <input id="comp-about-input" type="text" value="${u.bio || ''}" placeholder="Short company description..." class="input" />
+              <input id="comp-web-input" type="url" value="${esc(u.website || '')}" placeholder="https://yourcompany.com" class="input" />
+              <input id="comp-about-input" type="text" value="${esc(u.bio || '')}" placeholder="Short company description..." class="input" />
               <label class="btn btn-outline" style="border-style:dashed; border-color:var(--primary); color:var(--primary); cursor:pointer;">
                 📎 ${u.doc_name || 'Upload License / ID Card'}
                 <input type="file" onchange="uploadEmployerDoc(event)" class="hidden" />
               </label>
             </div>
+            ${u.emp_subtype === 'hr' ? `
+            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:12px; color:#78350f;"><strong>HR / Recruiters:</strong> upload your ID card and your company / visiting card. The admin must approve them before you can post jobs.</div>
+              <div class="grid-2">
+                <label class="btn btn-outline" style="border-style:dashed; cursor:pointer;">🪪 ${u.id_card_path ? '✔ ID card uploaded' : 'Upload ID card / passport'}<input type="file" accept="image/*,application/pdf" onchange="uploadEmployerExtra(event,'id')" class="hidden" /></label>
+                <label class="btn btn-outline" style="border-style:dashed; cursor:pointer;">💼 ${u.biz_card_path ? '✔ Company card uploaded' : 'Upload company / visiting card'}<input type="file" accept="image/*,application/pdf" onchange="uploadEmployerExtra(event,'card')" class="hidden" /></label>
+              </div>
+            </div>` : ''}
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button onclick="saveEmployerDetails()" class="btn btn-dark">Save & Submit</button>
               <label class="btn btn-soft" style="cursor:pointer;">📷 Change Logo <input type="file" accept="image/*" onchange="uploadProfileImage(event, 'comp-logo-img', 'photo_url')" class="hidden" /></label>
@@ -1958,8 +2015,8 @@
                 <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
                   <div>
                     <span class="badge ${j.approved ? 'badge-emerald' : 'badge-amber'}">${j.approved ? '✔ Live Approved' : '⏳ Pending Admin Approval'}</span>
-                    <h4 style="font-size:15px; font-weight:800; margin-top:4px;">${j.title}</h4>
-                    <div style="font-size:12px; color:var(--muted);">${j.city}, ${j.country} • ${j.salary}</div>
+                    <h4 style="font-size:15px; font-weight:800; margin-top:4px;">${esc(j.title)}</h4>
+                    <div style="font-size:12px; color:var(--muted);">${esc(j.city)}, ${esc(j.country)} • ${esc(j.salary)}</div>
                   </div>
                   <span class="badge badge-sky">${apps.length} Applicants</span>
                 </div>
@@ -1971,7 +2028,7 @@
                     return `
                     <div style="background:#f8fafc; padding:10px; border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
                       <div>
-                        <div style="font-size:13px; font-weight:700;">${w.name} — <span style="color:var(--primary);">${w.trade || 'Worker'}</span></div>
+                        <div style="font-size:13px; font-weight:700;">${esc(w.name)} — <span style="color:var(--primary);">${esc(w.trade || 'Worker')}</span></div>
                         <div style="font-size:11px; color:var(--muted);">📅 ${dt} • Status: <strong>${a.status}</strong></div>
                       </div>
                       <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -1994,7 +2051,7 @@
       if (!f || !appState.sessionUser) return;
       try {
         showToast("Uploading...");
-        const url = await uploadFileToSupabase(f, "verification_docs");
+        const url = await uploadPrivateDoc(f, "verification_docs");
         await sb.from("profiles").update({ doc_url: url, doc_name: f.name }).eq("id", appState.sessionUser.id);
         await loadUserProfile();
         showToast("✔ Uploaded!");
@@ -2002,6 +2059,21 @@
       } catch (err) {
         showToast("⚠️ " + err.message);
       }
+    }
+
+    async function uploadEmployerExtra(e, kind) {
+      const f = e.target.files[0];
+      if (!f || !appState.sessionUser) return;
+      try {
+        showToast("Uploading...");
+        const path = await uploadPrivateDoc(f, kind === "id" ? "id_cards" : "business_cards");
+        const col = kind === "id" ? "id_card_path" : "biz_card_path";
+        const { error } = await sb.from("profiles").update({ [col]: path }).eq("id", appState.sessionUser.id);
+        if (error) throw error;
+        await loadUserProfile();
+        showToast("✔ Uploaded!");
+        renderDashboard();
+      } catch (err) { showToast("⚠️ " + err.message); }
     }
 
     async function saveEmployerDetails() {
@@ -2110,20 +2182,20 @@
       document.getElementById("modal-box").innerHTML = `
         <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
           <div>
-            <span style="font-size:12px; font-weight:700; color:var(--primary);">${p.name || 'Employer'} ${p.verified ? '✔' : ''}</span>
-            <h3 style="font-size:17px; font-weight:800;">${j.title}</h3>
+            <span style="font-size:12px; font-weight:700; color:var(--primary);">${esc(p.name || 'Employer')} ${p.verified ? '✔' : ''}</span>
+            <h3 style="font-size:17px; font-weight:800;">${esc(j.title)}</h3>
           </div>
           <button onclick="closeModal()" class="btn btn-soft">✕</button>
         </div>
         <div class="grid-2" style="background:#f8fafc; padding:12px; border-radius:12px; font-size:12px; margin-bottom:12px;">
-          <div><strong>Location:</strong> ${j.city}, ${j.country}</div>
-          <div><strong>Salary:</strong> ${j.salary}</div>
-          <div><strong>Duty Hours:</strong> ${j.hours}</div>
-          <div><strong>Age Limit:</strong> ${j.age}</div>
-          <div><strong>Education:</strong> ${j.edu}</div>
-          <div><strong>Experience:</strong> ${j.exp}</div>
-          <div style="grid-column:1/-1;"><strong>Certificates / Test:</strong> ${j.certs}</div>
-          <div style="grid-column:1/-1;"><strong>Benefits:</strong> ${j.benefits}</div>
+          <div><strong>Location:</strong> ${esc(j.city)}, ${esc(j.country)}</div>
+          <div><strong>Salary:</strong> ${esc(j.salary)}</div>
+          <div><strong>Duty Hours:</strong> ${esc(j.hours)}</div>
+          <div><strong>Age Limit:</strong> ${esc(j.age)}</div>
+          <div><strong>Education:</strong> ${esc(j.edu)}</div>
+          <div><strong>Experience:</strong> ${esc(j.exp)}</div>
+          <div style="grid-column:1/-1;"><strong>Certificates / Test:</strong> ${esc(j.certs)}</div>
+          <div style="grid-column:1/-1;"><strong>Benefits:</strong> ${esc(j.benefits)}</div>
           <div style="grid-column:1/-1; color:var(--rose);"><strong>Last Date:</strong> ${j.deadline}</div>
         </div>
         <p style="font-size:12px; color:#334155; margin-bottom:14px;">${j.description || ''}</p>
@@ -2146,14 +2218,14 @@
         <div style="display:flex; align-items:center; gap:10px; margin-top:-24px; padding:0 10px; margin-bottom:10px;">
           <img src="${c.photo_url}" style="width:54px; height:54px; border-radius:14px; border:2px solid #fff; background:#fff;" />
           <div style="padding-top:24px;">
-            <h3 style="font-size:15px; font-weight:800;">${c.name} ${c.verified ? '✔' : ''}</h3>
-            <a href="${c.website || 'https://theworldjob.com'}" target="_blank" style="font-size:12px; color:var(--primary);">${c.website || 'https://theworldjob.com'}</a>
+            <h3 style="font-size:15px; font-weight:800;">${esc(c.name)} ${c.verified ? '✔' : ''}</h3>
+            <a href="${esc(c.website || 'https://theworldjob.com')}" target="_blank" style="font-size:12px; color:var(--primary);">${esc(c.website || 'https://theworldjob.com')}</a>
           </div>
         </div>
-        <p style="font-size:12px; color:#475569; margin-bottom:12px;">${c.bio || "Verified Employer on TheWorldJob.com"}</p>
+        <p style="font-size:12px; color:#475569; margin-bottom:12px;">${esc(c.bio || "Verified Employer on TheWorldJob.com")}</p>
         <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Open Positions (${cJobs.length}):</div>
         <div style="display:flex; flex-direction:column; gap:6px;">
-          ${cJobs.map(j => `<div style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; display:flex; justify-content:space-between; font-size:12px;"><span><strong>${j.title}</strong> (${j.city})</span><button onclick="openJobDetailModal('${j.id}')" class="link-btn" style="color:var(--primary);">View</button></div>`).join("")}
+          ${cJobs.map(j => `<div style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; display:flex; justify-content:space-between; font-size:12px;"><span><strong>${esc(j.title)}</strong> (${esc(j.city)})</span><button onclick="openJobDetailModal('${j.id}')" class="link-btn" style="color:var(--primary);">View</button></div>`).join("")}
         </div>`;
       document.getElementById("modal-overlay").classList.remove("hidden");
     }
@@ -2211,20 +2283,20 @@
             <div style="display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--border); padding-bottom:10px;">
               <img src="${logoUrl}" onerror="this.src='https://ui-avatars.com/api/?name=Company&background=0f172a&color=38bdf8'" style="width:46px; height:46px; border-radius:12px; border:1px solid var(--border);" />
               <div>
-                <div style="font-size:12px; font-weight:700; color:var(--primary);">${compName}</div>
-                <h3 style="font-size:15px; font-weight:800;">${j.title}</h3>
-                <div style="font-size:12px; color:var(--muted);">📍 ${j.city}, ${j.country}</div>
+                <div style="font-size:12px; font-weight:700; color:var(--primary);">${esc(compName)}</div>
+                <h3 style="font-size:15px; font-weight:800;">${esc(j.title)}</h3>
+                <div style="font-size:12px; color:var(--muted);">📍 ${esc(j.city)}, ${esc(j.country)}</div>
               </div>
             </div>
             <div class="grid-2" style="background:#f8fafc; padding:10px; border-radius:12px; font-size:11px; border:1px solid var(--border);">
-              <div><strong>💰 Salary:</strong> ${j.salary}</div>
-              <div><strong>⏰ Duty:</strong> ${j.hours}</div>
-              <div><strong>🎓 Education:</strong> ${j.edu}</div>
-              <div><strong>🛠 Experience:</strong> ${j.exp}</div>
-              <div><strong>🎂 Age Limit:</strong> ${j.age}</div>
+              <div><strong>💰 Salary:</strong> ${esc(j.salary)}</div>
+              <div><strong>⏰ Duty:</strong> ${esc(j.hours)}</div>
+              <div><strong>🎓 Education:</strong> ${esc(j.edu)}</div>
+              <div><strong>🛠 Experience:</strong> ${esc(j.exp)}</div>
+              <div><strong>🎂 Age Limit:</strong> ${esc(j.age)}</div>
               <div><strong>📅 Last Date:</strong> ${j.deadline}</div>
-              <div style="grid-column:1/-1;"><strong>📜 Certificates:</strong> ${j.certs}</div>
-              <div style="grid-column:1/-1;"><strong>🎁 Benefits:</strong> ${j.benefits}</div>
+              <div style="grid-column:1/-1;"><strong>📜 Certificates:</strong> ${esc(j.certs)}</div>
+              <div style="grid-column:1/-1;"><strong>🎁 Benefits:</strong> ${esc(j.benefits)}</div>
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
               <div style="font-size:11px; color:#475569;">
@@ -2301,17 +2373,17 @@
           <div style="display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
             <img src="${w.photo_url}" style="width:60px; height:60px; border-radius:14px; object-fit:cover;" />
             <div>
-              <h3 style="font-size:17px; font-weight:800;">${w.name}</h3>
-              <div style="font-size:12px; font-weight:700; color:var(--primary);">${w.trade || ''}</div>
-              <div style="font-size:12px; color:var(--muted);">📍 ${w.location || ''} | 📱 ${w.whatsapp || ''}</div>
+              <h3 style="font-size:17px; font-weight:800;">${esc(w.name)}</h3>
+              <div style="font-size:12px; font-weight:700; color:var(--primary);">${esc(w.trade || '')}</div>
+              <div style="font-size:12px; color:var(--muted);">📍 ${esc(w.location || '')} | 📱 ${w.whatsapp || ''}</div>
             </div>
           </div>
-          <p style="font-size:12px; color:#334155;">${w.bio || ""}</p>
-          <div style="font-size:12px;"><strong>Education:</strong> ${w.education || "N/A"}</div>
-          <div style="font-size:12px;"><strong>Preferred Country:</strong> ${w.pref_country || "Any"} | <strong>Availability:</strong> ${w.salary_join || "Immediate"}</div>
+          <p style="font-size:12px; color:#334155;">${esc(w.bio || "")}</p>
+          <div style="font-size:12px;"><strong>Education:</strong> ${esc(w.education || "N/A")}</div>
+          <div style="font-size:12px;"><strong>Preferred Country:</strong> ${esc(w.pref_country || "Any")} | <strong>Availability:</strong> ${esc(w.salary_join || "Immediate")}</div>
           <div>
             <strong style="font-size:12px;">Work Experience:</strong>
-            ${exps.map(ex => `<div style="font-size:12px; border-left:3px solid var(--primary); padding-left:8px; margin-top:4px;"><strong>${ex.role}</strong> — ${ex.company} (${ex.location}, ${ex.duration})</div>`).join("") || '<div style="font-size:12px; color:var(--muted);">Fresher</div>'}
+            ${exps.map(ex => `<div style="font-size:12px; border-left:3px solid var(--primary); padding-left:8px; margin-top:4px;"><strong>${esc(ex.role)}</strong> — ${esc(ex.company)} (${esc(ex.location)}, ${esc(ex.duration)})</div>`).join("") || '<div style="font-size:12px; color:var(--muted);">Fresher</div>'}
           </div>
           <div>
             <strong style="font-size:12px;">Certificates & Diplomas:</strong>
@@ -2365,42 +2437,20 @@
       btn.textContent = "...";
       out.innerHTML = `<div style="color:var(--primary); font-weight:700;">⏳ ...</div>`;
 
-      const apiKey = appState.geminiApiKey;
+      if (!appState.sessionUser) showToast("Please log in to use the live AI coach.");
 
-      if (apiKey) {
+      if (appState.sessionUser) {
         try {
-          const parts = [
-            {
-              text: `You are an expert Industrial Mechanical & Trade Interview Assistant on TheWorldJob.com.
-Respond ONLY in ${targetLang}.
-Answer strictly and concisely according to what the user asked:
-- If they ask for parts only, list only the main parts clearly.
-- If they ask for name, purpose, and parts, structure clearly under numbered headings: 1. Name, 2. Purpose, 3. Main Parts.
-- If they ask for opening/dismantling procedure, list step-by-step PTW, LOTO, isolation, draining, and dismantling steps.
-- If they ask for interview preparation (e.g., Mechanical Fitter), give concise practical interview Q&As.
-
-User Question: ${userQuestion}`
+          const { data, error } = await sb.functions.invoke("ai-coach", {
+            body: {
+              question: userQuestion,
+              language: targetLang,
+              image: aiUploadedBase64 ? { mime: aiUploadedMime, data: aiUploadedBase64 } : null
             }
-          ];
-          if (aiUploadedBase64) {
-            parts.push({
-              inline_data: {
-                mime_type: aiUploadedMime,
-                data: aiUploadedBase64
-              }
-            });
-          }
-
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts }] })
           });
-
-          const data = await res.json();
-          if (data.error) throw new Error(data.error.message);
-
-          const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (error) throw error;
+          if (data && data.error) throw new Error(data.error);
+          const replyText = (data && data.text) || "";
           const formattedHtml = replyText
             .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
             .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
@@ -2411,7 +2461,7 @@ User Question: ${userQuestion}`
           btn.textContent = t("send_btn");
           return;
         } catch (err) {
-          console.warn("Vision API fallback:", err.message);
+          console.warn("AI coach fallback:", err.message);
         }
       }
 
@@ -2424,7 +2474,7 @@ User Question: ${userQuestion}`
     function renderWhatsAppHub() {
       document.getElementById("whatsapp-groups-grid").innerHTML = WHATSAPP_GROUPS.map(g => `
         <div style="border:1px solid #a7f3d0; background:#ecfdf5; border-radius:14px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-          <strong style="font-size:13px;">${g.title}</strong>
+          <strong style="font-size:13px;">${esc(g.title)}</strong>
           <a href="${g.link}" target="_blank" class="btn btn-emerald" style="align-self:flex-start;">Join Official Group →</a>
         </div>`).join("");
     }
@@ -2437,7 +2487,7 @@ User Question: ${userQuestion}`
         <div style="border:1px solid var(--border); background:#fff; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:6px;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start;">
             <div>
-              <strong style="font-size:13px;">${r.name}</strong>
+              <strong style="font-size:13px;">${esc(r.name)}</strong>
               <div style="font-size:11px; color:var(--primary); font-weight:700;">${r.role_info}</div>
             </div>
             <span style="font-size:12px;">${"⭐".repeat(Number(r.rating) || 5)}</span>
@@ -2493,22 +2543,16 @@ User Question: ${userQuestion}`
       ]);
 
       box.innerHTML = `
-        <div class="card" style="display:flex; flex-direction:column; gap:10px; border-color:#bae6fd; background:#f0f9ff;">
-          <h3 style="font-size:14px; font-weight:800; color:#0c4a6e;">🔑 1. Admin AI Vision Key</h3>
-          <div style="display:flex; gap:8px;">
-            <input id="admin-gemini-key-input" type="password" value="${appState.geminiApiKey}" placeholder="AIzaSy..." class="input" />
-            <button onclick="saveAdminGeminiKey()" class="btn btn-primary" style="white-space:nowrap;">Save Key</button>
-          </div>
-        </div>
-
         <div class="card" style="display:flex; flex-direction:column; gap:10px;">
           <h3 style="font-size:14px; font-weight:800;">2. Company & HR Verification (${(companies || []).length})</h3>
           ${(companies || []).map(c => `
             <div style="padding:10px; border:1px solid var(--border); border-radius:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:12px;">
               <div>
-                <strong>${c.name}</strong> (${c.emp_subtype === 'hr' ? 'HR Team' : 'Company'})<br/>
-                Doc: <span style="color:var(--primary);">${c.doc_name || 'Not uploaded'}</span>
-                ${c.doc_url ? `<a href="${c.doc_url}" target="_blank" style="margin-left:6px; color:var(--emerald); font-weight:700;">[View File]</a>` : ''}
+                <strong>${esc(c.name)}</strong> (${c.emp_subtype === 'hr' ? 'HR Team' : 'Company'})<br/>
+                Doc: <span style="color:var(--primary);">${esc(c.doc_name || 'Not uploaded')}</span>
+                ${c.doc_url ? `<button onclick="openPrivateDoc('${c.doc_url}')" class="link-btn" style="margin-left:6px; color:var(--emerald); font-weight:700;">[View Licence]</button>` : ''}
+                ${c.id_card_path ? `<button onclick="openPrivateDoc('${c.id_card_path}')" class="link-btn" style="margin-left:6px; color:var(--emerald); font-weight:700;">[View ID card]</button>` : ''}
+                ${c.biz_card_path ? `<button onclick="openPrivateDoc('${c.biz_card_path}')" class="link-btn" style="margin-left:6px; color:var(--emerald); font-weight:700;">[View company card]</button>` : ''}
               </div>
               <button onclick="toggleVerifyEmployer('${c.id}', ${!c.verified})" class="btn ${c.verified ? 'btn-emerald' : 'btn-primary'}">${c.verified ? '✔ Verified (Revoke)' : 'Approve & Verify'}</button>
             </div>`).join("") || '<div style="font-size:12px; color:var(--muted);">No companies registered yet.</div>'}
@@ -2518,7 +2562,7 @@ User Question: ${userQuestion}`
           <h3 style="font-size:14px; font-weight:800;">3. All Jobs Approval & WhatsApp Share (${(allJobs || []).length})</h3>
           ${(allJobs || []).map(j => `
             <div style="padding:10px; border:1px solid var(--border); border-radius:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:12px;">
-              <div><strong>${j.title}</strong> — ${(j.profiles && j.profiles.name) || 'Employer'} (${j.city}, ${j.country})</div>
+              <div><strong>${esc(j.title)}</strong> — ${(j.profiles && j.profiles.name) || 'Employer'} (${esc(j.city)}, ${esc(j.country)})</div>
               <div style="display:flex; flex-wrap:wrap; gap:6px;">
                 <button onclick="toggleApproveJob('${j.id}', ${!j.approved})" class="btn ${j.approved ? 'btn-emerald' : 'btn-primary'}">${j.approved ? '✔ Live' : 'Approve Job'}</button>
                 <button onclick="copyWhatsAppBroadcast('${j.id}')" class="btn btn-soft">Copy WA Post</button>
@@ -2532,7 +2576,7 @@ User Question: ${userQuestion}`
           ${(allReports || []).map(r => `<div style="font-size:12px; color:var(--rose); background:var(--rose-soft); padding:6px 10px; border-radius:8px;">🚩 Job ${r.job_id}: ${r.reason}</div>`).join("")}
           ${(allReviews || []).map(r => `
             <div style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px;">
-              <div><strong>${r.name}</strong>: "${r.comment}"</div>
+              <div><strong>${esc(r.name)}</strong>: "${r.comment}"</div>
               <button onclick="deleteReviewAdmin('${r.id}')" class="btn btn-rose">Delete</button>
             </div>`).join("")}
         </div>`;
@@ -2589,6 +2633,78 @@ User Question: ${userQuestion}`
       updateCityOptions();
       initAuth();
     });
+  
+    // ================= EMPLOYERS & WORKERS DIRECTORIES =================
+    async function renderEmployersDirectory() {
+      const grid = document.getElementById("employers-grid");
+      grid.innerHTML = '<div style="font-size:12px; color:var(--muted);">Loading...</div>';
+      const { data, error } = await sb.from("profiles").select("id,name,photo_url,website,bio,emp_subtype").eq("role", "company").eq("verified", true).order("name");
+      if (error) { grid.innerHTML = '<div style="font-size:12px; color:var(--rose);">Could not load employers.</div>'; return; }
+      window._empList = data || [];
+      filterEmployers();
+    }
+    function filterEmployers() {
+      const q = (document.getElementById("emp-search").value || "").toLowerCase().trim();
+      const type = document.getElementById("emp-type").value;
+      const list = (window._empList || []).filter(c => (type === "ALL" || (type === "hr" ? c.emp_subtype === "hr" : c.emp_subtype !== "hr")) && (!q || (c.name + " " + (c.bio || "")).toLowerCase().includes(q)));
+      document.getElementById("employers-grid").innerHTML = list.map(c => {
+        const n = appState.jobs.filter(j => j.company_id === c.id).length;
+        const logo = c.photo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=0284c7&color=fff`;
+        return `<div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img src="${esc(logo)}" style="width:48px; height:48px; border-radius:12px; object-fit:cover; border:1px solid var(--border);" />
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:14px;">${esc(c.name)}</div>
+              <div style="font-size:11px; color:var(--muted);">${c.emp_subtype === "hr" ? "HR / Recruitment Team" : "Company"}</div>
+              <span class="badge badge-emerald">✔ Verified</span>
+            </div>
+          </div>
+          ${c.bio ? `<div style="font-size:12px; color:var(--muted);">${esc(c.bio)}</div>` : ""}
+          <div style="display:flex; gap:6px;">
+            <button onclick="showEmployerJobs('${c.id}')" class="btn btn-primary" style="flex:1;">${n} open job${n === 1 ? "" : "s"}</button>
+            <button onclick="openCompanyProfileModal('${c.id}')" class="btn btn-outline">Profile</button>
+          </div></div>`;
+      }).join("") || '<div style="font-size:12px; color:var(--muted);">No employers found.</div>';
+    }
+    function showEmployerJobs(id) {
+      const c = (window._empList || []).find(x => x.id === id);
+      switchView("home");
+      document.getElementById("filter-search").value = c ? c.name : "";
+      renderJobs();
+    }
+
+    async function renderWorkersDirectory() {
+      const grid = document.getElementById("workers-grid");
+      const p = appState.profile;
+      const allowed = isSoleAdmin() || (p && p.role === "company" && p.verified);
+      if (!allowed) {
+        grid.innerHTML = '<div style="grid-column:1/-1; font-size:13px; color:var(--muted);">🔒 The CV directory is only for verified companies. Register your company, upload your documents and wait for admin approval.</div>';
+        return;
+      }
+      grid.innerHTML = '<div style="font-size:12px; color:var(--muted);">Loading...</div>';
+      const { data, error } = await sb.from("profiles").select("id,name,trade,location,pref_country,photo_url,experiences").eq("role", "worker").order("created_at", { ascending: false }).limit(200);
+      if (error) { grid.innerHTML = '<div style="font-size:12px; color:var(--rose);">Could not load workers.</div>'; return; }
+      window._wkList = data || [];
+      filterWorkers();
+    }
+    function filterWorkers() {
+      const q = (document.getElementById("wk-search").value || "").toLowerCase().trim();
+      const list = (window._wkList || []).filter(w => !q || ((w.name || "") + " " + (w.trade || "") + " " + (w.location || "")).toLowerCase().includes(q));
+      if (!window._wkList) return;
+      document.getElementById("workers-grid").innerHTML = list.map(w => {
+        const ex = Array.isArray(w.experiences) ? w.experiences.filter(e => e.company).length : 0;
+        const photo = w.photo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(w.name || "W")}&background=0284c7&color=fff`;
+        return `<div class="card" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img src="${esc(photo)}" style="width:48px; height:48px; border-radius:12px; object-fit:cover; border:1px solid var(--border);" />
+            <div><div style="font-weight:800; font-size:14px;">${esc(w.name)}</div>
+              <div style="font-size:12px; color:var(--primary); font-weight:700;">${esc(w.trade || "Worker")}</div>
+              <div style="font-size:11px; color:var(--muted);">📍 ${esc(w.location || "—")}${w.pref_country ? " • Prefers " + esc(w.pref_country) : ""}</div></div>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">${ex} previous compan${ex === 1 ? "y" : "ies"}</div>
+          <button onclick="openWorkerCvModal('${w.id}', false)" class="btn btn-outline">View CV</button></div>`;
+      }).join("") || '<div style="font-size:12px; color:var(--muted);">No workers found.</div>';
+    }
   </script>
 </body>
 </html>
