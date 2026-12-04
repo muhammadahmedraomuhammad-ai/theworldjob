@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TheWorldJob" />
   <title>TheWorldJob.com — Global & Local Employment Portal</title>
+  <link rel="manifest" href="manifest.json" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -234,8 +239,38 @@
       font-size: 12px; font-weight: 700; z-index: 90; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
     }
 
+    /* Floating Bottom-Right Install App Button (Like WhatsApp Floating Button) */
+    .floating-install-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 18px;
+      z-index: 55;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #fff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .floating-install-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.55);
+    }
+    [dir="rtl"] .floating-install-btn {
+      right: auto;
+      left: 18px;
+    }
+
     /* Footer */
-    .footer { background: #fff; border-top: 1px solid var(--border); padding: 18px 16px; font-size: 12px; color: var(--muted); margin-top: 32px; }
+    .footer { background: #fff; border-top: 1px solid var(--border); padding: 18px 16px 72px; font-size: 12px; color: var(--muted); margin-top: 32px; }
     .footer-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .link-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
     .link-btn:hover { color: var(--primary); }
@@ -685,6 +720,12 @@
 
   </main>
 
+  <!-- FLOATING BOTTOM-RIGHT INSTALL APP BUTTON -->
+  <button id="floating-install-btn" onclick="triggerInstallApp()" class="floating-install-btn no-print">
+    <span>📲</span>
+    <span data-i18n="install_app_btn">Install App</span>
+  </button>
+
   <!-- FOOTER -->
   <footer class="footer">
     <div class="footer-inner">
@@ -728,6 +769,9 @@
           <button onclick="toggleDrawer(false); openLegalPage('safety_about')" class="nav-btn highlight-emerald">
             <span>🛡️</span><span data-i18n="nav_safety">Safety, Privacy & About</span>
           </button>
+          <button onclick="toggleDrawer(false); triggerInstallApp()" class="nav-btn">
+            <span>📲</span><span data-i18n="install_app_btn">Install App</span>
+          </button>
         </nav>
 
         <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
@@ -762,6 +806,9 @@
         dir: "ltr", aiLangName: "English",
         safety_prefix: "⚠️ Safety Alert:", safety_text: "Never pay money for a job or visa.",
         brand_sub: "Global & Local Employment Hub", post_job: "+ Post Job",
+        install_app_btn: "Install App",
+        install_guide_title: "Install TheWorldJob.com App",
+        install_guide_steps: "1. Tap your browser menu (⋮ or Share icon).\n2. Select 'Add to Home screen' or 'Install app'.\n3. Open TheWorldJob.com directly from your home screen anytime!",
         hero_title: "Our mission is to provide employment opportunities to everyone",
         hero_sub: "Verified jobs across Industries, Textile Mills, Hotels, Plazas, Shops & Offices worldwide.",
         wa_groups_btn: "💬 Official WhatsApp Groups", search_ph: "Search job title, trade, company...",
@@ -804,6 +851,9 @@
         dir: "rtl", aiLangName: "Urdu (اردو) with English technical mechanical terms",
         safety_prefix: "⚠️ حفاظتی انتباہ:", safety_text: "نوکری یا ویزا کے نام پر کسی کو ہرگز پیسے نہ دیں۔",
         brand_sub: "عالمی اور مقامی روزگار مرکز", post_job: "+ جاب پوسٹ کریں",
+        install_app_btn: "ایپ انسٹال کریں",
+        install_guide_title: "TheWorldJob.com ایپ انسٹال کریں",
+        install_guide_steps: "1. اپنے براؤزر کے مینیو (⋮ یا Share بٹن) پر کلک کریں۔\n2. 'Add to Home screen' یا 'Install app' منتخب کریں۔\n3. اب اپنی ہوم اسکرین سے براہِ راست ایپ کھولیں!",
         hero_title: "ہمارا مقصد تمام لوگوں کو روزگار (جاب) فراہم کرنا ہے",
         hero_sub: "دنیا بھر کی انڈسٹریز، ٹیکسٹائل ملز، ہوٹلز، پلازوں، دکانوں اور دفاتر میں تصدیق شدہ نوکریاں۔",
         wa_groups_btn: "💬 آفیشل واٹس ایپ گروپس", search_ph: "جاب کا نام، ٹریڈ یا کمپنی تلاش کریں...",
@@ -846,6 +896,9 @@
         dir: "ltr", aiLangName: "Roman Urdu (Urdu written in English alphabet)",
         safety_prefix: "⚠️ Safety Alert:", safety_text: "Naukri ya visa ke naam par kisi ko hargiz paise na dein.",
         brand_sub: "Global & Local Employment Hub", post_job: "+ Post Job",
+        install_app_btn: "Install App",
+        install_guide_title: "TheWorldJob.com App Install Karein",
+        install_guide_steps: "1. Browser menu (⋮ ya Share icon) par click karein.\n2. 'Add to Home screen' ya 'Install app' select karein.\n3. Ab mobile screen se direct app open karein!",
         hero_title: "Hamara maqsad tamam logon ko rozgar (job) faraham karna hai",
         hero_sub: "Duniya bhar ki Industries, Textile Mills, Hotels, Plazas, Shops aur Offices mein verified jobs.",
         wa_groups_btn: "💬 Official WhatsApp Groups", search_ph: "Job title, trade ya company search karein...",
@@ -888,6 +941,9 @@
         dir: "rtl", aiLangName: "Arabic (العربية)",
         safety_prefix: "⚠️ تنبيه أمني:", safety_text: "لا تدفع أي أموال مقابل وظيفة أو تأشيرة أبداً.",
         brand_sub: "مركز التوظيف العالمي والمحلي", post_job: "+ نشر وظيفة",
+        install_app_btn: "تثبيت التطبيق",
+        install_guide_title: "تثبيت تطبيق TheWorldJob.com",
+        install_guide_steps: "1. اضغط على قائمة المتصفح (⋮ أو أيقونة المشاركة).\n2. اختر 'إضافة إلى الشاشة الرئيسية' أو 'تثبيت التطبيق'.\n3. افتح التطبيق مباشرة من شاشتك الرئيسية!",
         hero_title: "هدفنا توفير فرص العمل للجميع",
         hero_sub: "وظائف موثقة في المصانع، شركات النسيج، الفنادق، المجمعات التجارية، المتاجر والمكاتب حول العالم.",
         wa_groups_btn: "💬 مجموعات واتساب الرسمية", search_ph: "ابحث عن المسمى الوظيفي، المهنة، الشركة...",
@@ -930,6 +986,9 @@
         dir: "rtl", aiLangName: "Persian / Farsi (فارسی)",
         safety_prefix: "⚠️ هشدار امنیتی:", safety_text: "هرگز بابت شغل یا ویزا به کسی پول ندهید.",
         brand_sub: "مرکز کاریابی جهانی و محلی", post_job: "+ ثبت آگهی شغل",
+        install_app_btn: "نصب اپلیکیشن",
+        install_guide_title: "نصب اپلیکیشن TheWorldJob.com",
+        install_guide_steps: "1. منوی مرورگر (⋮ یا دکمه Share) را بزنید.\n2. گزینه 'Add to Home screen' یا 'Install app' را انتخاب کنید.\n3. اپلیکیشن را مستقیماً از صفحه اصلی باز کنید!",
         hero_title: "هدف ما فراهم کردن فرصت شغلی برای همه است",
         hero_sub: "مشاغل تایید شده در صنایع، کارخانه‌های نساجی، هتل‌ها، پاساژها، فروشگاه‌ها و دفاتر سراسر جهان.",
         wa_groups_btn: "💬 گروه‌های رسمی واتساپ", search_ph: "جستجوی عنوان شغلی، حرفه یا شرکت...",
@@ -972,6 +1031,9 @@
         dir: "ltr", aiLangName: "Hindi (हिन्दी)",
         safety_prefix: "⚠️ सुरक्षा चेतावनी:", safety_text: "नौकरी या वीज़ा के नाम पर किसी को भी पैसे न दें।",
         brand_sub: "वैश्विक और स्थानीय रोजगार केंद्र", post_job: "+ जॉब पोस्ट करें",
+        install_app_btn: "ऐप इंस्टॉल करें",
+        install_guide_title: "TheWorldJob.com ऐप इंस्टॉल करें",
+        install_guide_steps: "1. ब्राउज़र मेनू (⋮ या Share आइकन) पर टैप करें।\n2. 'Add to Home screen' या 'Install app' चुनें।\n3. अपनी होम स्क्रीन से सीधे ऐप खोलें!",
         hero_title: "हमारा उद्देश्य सभी लोगों को रोजगार प्रदान करना है",
         hero_sub: "दुनिया भर की इंडस्ट्रीज, टेक्सटाइल मिल्स, होटल्स, प्लाज़ा, दुकानों और ऑफिसों में सत्यापित नौकरियां।",
         wa_groups_btn: "💬 आधिकारिक व्हाट्सएप ग्रुप", search_ph: "जॉब टाइटल, ट्रेड या कंपनी खोजें...",
@@ -1014,6 +1076,9 @@
         dir: "ltr", aiLangName: "Bengali (বাংলা)",
         safety_prefix: "⚠️ নিরাপত্তা সতর্কতা:", safety_text: "চাকরি বা ভিসার নামে কাউকে কখনো টাকা দেবেন না।",
         brand_sub: "বৈশ্বিক ও স্থানীয় কর্মসংস্থান কেন্দ্র", post_job: "+ জব পোস্ট করুন",
+        install_app_btn: "অ্যাপ ইনস্টল করুন",
+        install_guide_title: "TheWorldJob.com অ্যাপ ইনস্টল করুন",
+        install_guide_steps: "১. ব্রাউজার মেনুতে (⋮ বা Share আইকন) ট্যাপ করুন।\n২. 'Add to Home screen' বা 'Install app' নির্বাচন করুন।\n৩. হোম স্ক্রিন থেকে সরাসরি অ্যাপ খুলুন!",
         hero_title: "আমাদের লক্ষ্য সকল মানুষকে কর্মসংস্থান প্রদান করা",
         hero_sub: "বিশ্বজুড়ে ইন্ডাস্ট্রি, টেক্সটাইল মিল, হোটেল, প্লাজা, দোকান ও অফিসে যাচাইকৃত চাকরি।",
         wa_groups_btn: "💬 অফিসিয়াল হোয়াটসঅ্যাপ গ্রুপ", search_ph: "চাকরির শিরোনাম, ট্রেড বা কোম্পানি খুঁজুন...",
@@ -1056,6 +1121,9 @@
         dir: "ltr", aiLangName: "Filipino / Tagalog",
         safety_prefix: "⚠️ Paalala sa Kaligtasan:", safety_text: "Huwag magbayad ng pera para sa trabaho o visa.",
         brand_sub: "Global at Lokal na Sentro ng Trabaho", post_job: "+ Mag-post ng Trabaho",
+        install_app_btn: "I-install ang App",
+        install_guide_title: "I-install ang TheWorldJob.com App",
+        install_guide_steps: "1. Pindutin ang menu ng browser (⋮ o Share icon).\n2. Piliin ang 'Add to Home screen' o 'Install app'.\n3. Buksan ang app direkta mula sa iyong home screen!",
         hero_title: "Ang aming misyon ay magbigay ng trabaho sa lahat",
         hero_sub: "Mga beripikadong trabaho sa Industriya, Textile Mills, Hotel, Plaza, Tindahan at Opisina sa buong mundo.",
         wa_groups_btn: "💬 Opisyal na WhatsApp Groups", search_ph: "Maghanap ng trabaho, trade, kumpanya...",
@@ -1138,6 +1206,52 @@
 
     function t(key) {
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || key;
+    }
+
+    // ================= PWA INSTALL APP SYSTEM =================
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("floating-install-btn");
+      if (btn) btn.classList.add("hidden");
+      showToast("✔ TheWorldJob.com App installed!");
+    });
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+      // Fallback modal for iOS Safari or browsers where prompt was already dismissed
+      const stepsHtml = t("install_guide_steps").split("\n").map(line => `<p style="margin-bottom:6px;">${line}</p>`).join("");
+      document.getElementById("modal-box").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+          <strong style="font-size:15px;">📲 ${t("install_guide_title")}</strong>
+          <button onclick="closeModal()" class="btn btn-soft">✕</button>
+        </div>
+        <div style="font-size:13px; color:#334155; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid var(--border);">
+          ${stepsHtml}
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+          <button onclick="closeModal()" class="btn btn-primary">OK</button>
+        </div>`;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
     }
 
     // ================= SUPABASE CONFIGURATION =================
@@ -1309,7 +1423,6 @@
             verified: false
           };
 
-          // If Supabase returned an active session immediately (Confirm Email disabled), still send Email OTP for verification
           if (data.session) {
             await sb.auth.signInWithOtp({ email });
           }
@@ -1347,14 +1460,12 @@
       btn.textContent = "...";
 
       try {
-        let verifiedUser = null;
-        // Try signup verification first, then email OTP fallback
         let res = await sb.auth.verifyOtp({ email, token, type: "signup" });
         if (res.error) {
           res = await sb.auth.verifyOtp({ email, token, type: "email" });
         }
         if (res.error) throw res.error;
-        verifiedUser = res.data.user || res.data.session?.user;
+        const verifiedUser = res.data.user || res.data.session?.user;
 
         if (verifiedUser && appState.pendingSignupData) {
           appState.pendingSignupData.id = verifiedUser.id;
@@ -1400,7 +1511,6 @@
       try {
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
         if (error) {
-          // Fallback to resetPasswordForEmail if OTP is configured via recovery template
           const rec = await sb.auth.resetPasswordForEmail(email);
           if (rec.error) throw rec.error;
         }
