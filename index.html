@@ -1633,7 +1633,8 @@
         box.innerHTML = `<strong style="font-size:13px;">${t("guest_title")}</strong><div style="font-size:11px; color:var(--muted);">${t("guest_sub")}</div>`;
       } else {
         const name = appState.profile ? appState.profile.name : appState.sessionUser.email;
-        const role = appState.profile ? appState.profile.role : "USER";
+              const role = isSoleAdmin() ? "ADMIN" : (appState.profile && appState.profile.role ? appState.profile.role : "USER");
+        
         box.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between;">
             <div>
