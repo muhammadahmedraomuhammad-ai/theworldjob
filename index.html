@@ -36,7 +36,7 @@
       flex-direction: column;
       line-height: 1.5;
     }
-    .urdu { font-family: 'Noto Nastaliq Urdu', serif; line-height: 2.1; }
+    .urdu, [dir="rtl"] .rtl-font { font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', serif; line-height: 2.1; }
     .hidden { display: none !important; }
 
     /* Top Anti-Scam Alert */
@@ -97,6 +97,33 @@
     .brand-title span { color: var(--primary); }
     .brand-sub { font-size: 10px; color: var(--muted); font-weight: 600; }
 
+    /* Circular Globe Language Selector */
+    .lang-wrap { position: relative; display: inline-flex; align-items: center; }
+    .lang-circle-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--primary-soft); border: 1px solid #bae6fd;
+      color: var(--primary-dark); font-size: 17px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .lang-circle-btn:hover { background: #bae6fd; }
+    .lang-dropdown {
+      position: absolute; top: 44px; right: 0; z-index: 80;
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(15,23,42,0.16);
+      min-width: 155px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+    }
+    [dir="rtl"] .lang-dropdown { right: auto; left: 0; }
+    .lang-opt {
+      width: 100%; border: none; background: transparent; text-align: left;
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      color: var(--text); cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    [dir="rtl"] .lang-opt { text-align: right; }
+    .lang-opt:hover { background: #f1f5f9; }
+    .lang-opt.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; }
+
     /* Buttons & Inputs */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -124,6 +151,14 @@
     .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,132,199,0.12); }
     .label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
 
+    /* 6-Digit OTP Boxes */
+    .otp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; direction: ltr; }
+    .otp-digit {
+      width: 100%; height: 46px; text-align: center; font-size: 18px; font-weight: 800;
+      border: 2px solid #cbd5e1; border-radius: 12px; outline: none; font-family: inherit;
+    }
+    .otp-digit:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,132,199,0.14); }
+
     /* Hero & Filters */
     .hero {
       background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 55%, #0f172a 100%);
@@ -132,7 +167,7 @@
     }
     .hero-inner { max-width: 1120px; margin: 0 auto; }
     .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .hero-urdu { font-size: 16px; color: #7dd3fc; font-weight: 600; }
+    .hero-urdu { font-size: 16px; color: #7dd3fc; font-weight: 700; }
     .hero-sub { font-size: 12px; color: #cbd5e1; }
     .filter-bar {
       display: grid;
@@ -165,15 +200,15 @@
       display: flex; justify-content: flex-end;
     }
     .drawer-panel {
-      width: 320px; max-width: 88vw; height: 100%; background: #fff;
+      width: 310px; max-width: 88vw; height: 100%; background: #fff;
       padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
       overflow-y: auto; box-shadow: -10px 0 30px rgba(0,0,0,0.2);
     }
     .nav-btn {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 10px;
       padding: 11px 12px; border-radius: 12px; border: 1px solid transparent;
       background: transparent; font-size: 13px; font-weight: 700; color: var(--text);
-      cursor: pointer; text-align: left; margin-bottom: 4px; font-family: inherit;
+      cursor: pointer; text-align: inherit; margin-bottom: 4px; font-family: inherit;
     }
     .nav-btn:hover { background: #f1f5f9; }
     .nav-btn.highlight-sky { background: var(--primary-soft); color: #0c4a6e; }
@@ -217,15 +252,14 @@
 
   <!-- TOP ANTI-SCAM BANNER -->
   <div class="scam-bar">
-    <strong>⚠️ Safety Alert:</strong>
-    <span>Never pay money for a job or visa.</span>
-    <span class="urdu" style="font-weight:700;">| نوکری یا ویزا کے نام پر کسی کو ہرگز پیسے نہ دیں</span>
+    <strong data-i18n="safety_prefix">⚠️ Safety Alert:</strong>
+    <span data-i18n="safety_text">Never pay money for a job or visa.</span>
   </div>
 
   <!-- COMPACT HEADER -->
   <header class="header">
     <div class="header-inner">
-      <div class="brand" onclick="handleLogoSecretClick()" title="TheWorldJob.com">
+      <div class="brand" onclick="switchView('home')" title="TheWorldJob.com">
         <div class="globe-wrap">
           <div class="globe-core">🌍</div>
           <div class="orbit-ring">
@@ -237,12 +271,27 @@
         </div>
         <div>
           <div class="brand-title">TheWorld<span>Job</span>.com</div>
-          <div class="brand-sub">Global & Local Employment Hub</div>
+          <div class="brand-sub" data-i18n="brand_sub">Global & Local Employment Hub</div>
         </div>
       </div>
 
       <div style="display:flex; align-items:center; gap:8px;">
-        <button onclick="openPostJobAction()" class="btn btn-primary">+ Post Job</button>
+        <!-- CIRCULAR GLOBE LANGUAGE SELECTOR -->
+        <div class="lang-wrap">
+          <button onclick="toggleLangMenu(event)" class="lang-circle-btn" aria-label="Select Language" title="Select Language">🌐</button>
+          <div id="lang-dropdown" class="lang-dropdown hidden">
+            <button onclick="setLanguage('en')" class="lang-opt" data-lang="en">English</button>
+            <button onclick="setLanguage('ur')" class="lang-opt" data-lang="ur">اردو</button>
+            <button onclick="setLanguage('roman')" class="lang-opt" data-lang="roman">Roman Urdu</button>
+            <button onclick="setLanguage('ar')" class="lang-opt" data-lang="ar">العربية</button>
+            <button onclick="setLanguage('fa')" class="lang-opt" data-lang="fa">فارسی</button>
+            <button onclick="setLanguage('hi')" class="lang-opt" data-lang="hi">हिन्दी</button>
+            <button onclick="setLanguage('bn')" class="lang-opt" data-lang="bn">বাংলা</button>
+            <button onclick="setLanguage('tl')" class="lang-opt" data-lang="tl">Filipino</button>
+          </div>
+        </div>
+
+        <button onclick="openPostJobAction()" class="btn btn-primary" data-i18n="post_job">+ Post Job</button>
         <button onclick="toggleDrawer(true)" class="btn-menu" aria-label="Open Menu">☰</button>
       </div>
     </div>
@@ -253,16 +302,16 @@
     <div class="hero-inner">
       <div class="hero-top">
         <div>
-          <div class="hero-urdu urdu">ہمارا مقصد تمام لوگوں کو روزگار (جاب) فراہم کرنا ہے</div>
-          <div class="hero-sub">Verified jobs across Industries, Textile Mills, Hotels, Plazas, Shops & Offices worldwide.</div>
+          <div class="hero-urdu" data-i18n="hero_title">Our mission is to provide employment opportunities to everyone</div>
+          <div class="hero-sub" data-i18n="hero_sub">Verified jobs across Industries, Textile Mills, Hotels, Plazas, Shops & Offices worldwide.</div>
         </div>
-        <button onclick="switchView('whatsapp')" class="btn btn-emerald">💬 Official WhatsApp Groups</button>
+        <button onclick="switchView('whatsapp')" class="btn btn-emerald" data-i18n="wa_groups_btn">💬 Official WhatsApp Groups</button>
       </div>
 
       <div class="filter-bar">
-        <input id="filter-search" oninput="renderJobs()" class="input" type="text" placeholder="Search job title, trade, company..." />
+        <input id="filter-search" oninput="renderJobs()" class="input" type="text" data-i18n-placeholder="search_ph" placeholder="Search job title, trade, company..." />
         <select id="filter-country" onchange="updateCityOptions(); renderJobs()" class="select">
-          <option value="ALL">🌍 All World Countries</option>
+          <option value="ALL" data-i18n="all_countries">🌍 All World Countries</option>
           <option value="Pakistan">🇵🇰 Pakistan</option>
           <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
           <option value="Qatar">🇶🇦 Qatar</option>
@@ -271,10 +320,10 @@
           <option value="South Africa">🇿🇦 South Africa</option>
         </select>
         <select id="filter-city" onchange="renderJobs()" class="select">
-          <option value="ALL">📍 All Cities</option>
+          <option value="ALL" data-i18n="all_cities">📍 All Cities</option>
         </select>
         <select id="filter-sector" onchange="renderJobs()" class="select">
-          <option value="ALL">🏢 All Sectors</option>
+          <option value="ALL" data-i18n="all_sectors">🏢 All Sectors</option>
           <option value="Industrial & Mechanical">Industrial & Mechanical</option>
           <option value="Textile Mills">Textile Mills</option>
           <option value="Hotels & Restaurants">Hotels & Restaurants</option>
@@ -291,68 +340,127 @@
     <!-- 1. HOME JOB FEED -->
     <div id="view-home">
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
-        <h2 style="font-size:17px; font-weight:800;">Verified Active Jobs <span id="job-count" class="badge badge-sky">0</span></h2>
+        <h2 style="font-size:17px; font-weight:800;"><span data-i18n="verified_jobs">Verified Active Jobs</span> <span id="job-count" class="badge badge-sky">0</span></h2>
         <div id="active-user-pill" style="font-size:12px; color:var(--muted);"></div>
       </div>
       <div id="jobs-grid" class="grid-2"></div>
     </div>
 
-    <!-- 2. AUTH (SIGN UP / LOGIN VIA EMAIL & PASSWORD) -->
+    <!-- 2. AUTH (SIGN UP / LOGIN / 6-DIGIT EMAIL OTP / FORGOT PASSWORD) -->
     <div id="view-auth" class="hidden card" style="max-width:440px; margin:0 auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
         <h2 id="auth-title" style="font-size:17px; font-weight:800;">Worker Sign Up / Login</h2>
-        <button onclick="switchView('home')" class="btn btn-soft" style="padding:5px 10px;">✕ Close</button>
+        <button onclick="switchView('home')" class="btn btn-soft" style="padding:5px 10px;" data-i18n="close_btn">✕ Close</button>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#f1f5f9; padding:4px; border-radius:12px; margin-bottom:14px;">
-        <button id="tab-login" onclick="setAuthMode('login')" class="btn" style="background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.08);">Login</button>
-        <button id="tab-signup" onclick="setAuthMode('signup')" class="btn" style="background:transparent; color:var(--muted);">Sign Up (New)</button>
+
+      <!-- LOGIN / SIGNUP TABS -->
+      <div id="auth-tabs-row" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#f1f5f9; padding:4px; border-radius:12px; margin-bottom:14px;">
+        <button id="tab-login" onclick="setAuthMode('login')" class="btn" style="background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.08);" data-i18n="login_tab">Login</button>
+        <button id="tab-signup" onclick="setAuthMode('signup')" class="btn" style="background:transparent; color:var(--muted);" data-i18n="signup_tab">Sign Up (New)</button>
       </div>
-      <form onsubmit="handleAuthSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
+
+      <!-- STEP A: STANDARD LOGIN / SIGNUP FORM -->
+      <form id="auth-main-form" onsubmit="handleAuthSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
         <input type="hidden" id="auth-role" value="worker" />
         <input type="hidden" id="auth-mode" value="login" />
         <div>
-          <label class="label">Email Address *</label>
+          <label class="label" data-i18n="email_label">Email Address *</label>
           <input id="auth-identifier" type="email" required placeholder="name@email.com" class="input" />
         </div>
         <div>
-          <label class="label">Password (Min 6 Characters) *</label>
-          <input id="auth-password" type="password" minlength="6" required placeholder="Enter password" class="input" />
+          <label class="label" data-i18n="pass_label">Password (Min 6 Characters) *</label>
+          <input id="auth-password" type="password" minlength="6" required placeholder="••••••" class="input" />
         </div>
         <div id="signup-extra" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
           <div>
-            <label class="label">Full Name / Company Name *</label>
-            <input id="auth-name" type="text" placeholder="Enter your full name or company name" class="input" />
+            <label class="label" data-i18n="fullname_label">Full Name / Company Name *</label>
+            <input id="auth-name" type="text" class="input" />
           </div>
           <div>
-            <label class="label">WhatsApp / Mobile Number *</label>
+            <label class="label" data-i18n="whatsapp_label">WhatsApp / Mobile Number *</label>
             <input id="auth-phone" type="text" placeholder="+923001234567" class="input" />
           </div>
           <div id="employer-type-box" class="hidden">
-            <label class="label">Employer Account Type *</label>
+            <label class="label" data-i18n="emp_type_label">Employer Account Type *</label>
             <select id="auth-emp-subtype" class="select">
-              <option value="company">Registered Company / Business Owner</option>
-              <option value="hr">HR Manager / Recruitment Team</option>
+              <option value="company" data-i18n="emp_company">Registered Company / Business Owner</option>
+              <option value="hr" data-i18n="emp_hr">HR Manager / Recruitment Team</option>
             </select>
           </div>
         </div>
-        <button id="auth-submit-btn" type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Continue →</button>
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary" style="width:100%; padding:11px;" data-i18n="continue_btn">Continue →</button>
+        <div id="forgot-link-row" style="text-align:center; margin-top:4px;">
+          <button type="button" onclick="openForgotPasswordStep()" class="link-btn" style="color:var(--primary); font-weight:700;" data-i18n="forgot_pass_btn">Forgot Password?</button>
+        </div>
       </form>
+
+      <!-- STEP B: 6-DIGIT EMAIL OTP VERIFICATION (FOR SIGNUP & PROFILE VERIFICATION) -->
+      <div id="auth-otp-box" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="background:var(--primary-soft); border:1px solid #bae6fd; padding:10px 12px; border-radius:12px; font-size:12px; color:#0c4a6e;">
+          <strong data-i18n="otp_sent_title">6-Digit OTP Sent to Email:</strong>
+          <div id="otp-target-email" style="font-weight:800; margin-top:2px;"></div>
+        </div>
+        <label class="label" data-i18n="enter_otp_label">Enter 6-Digit OTP Code *</label>
+        <div class="otp-grid" id="signup-otp-inputs">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 0, 'signup-otp-inputs')" onkeydown="handleOtpKey(event, 0, 'signup-otp-inputs')" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 1, 'signup-otp-inputs')" onkeydown="handleOtpKey(event, 1, 'signup-otp-inputs')" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 2, 'signup-otp-inputs')" onkeydown="handleOtpKey(event, 2, 'signup-otp-inputs')" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 3, 'signup-otp-inputs')" onkeydown="handleOtpKey(event, 3, 'signup-otp-inputs')" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 4, 'signup-otp-inputs')" onkeydown="handleOtpKey(event, 4, 'signup-otp-inputs')" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 5, 'signup-otp-inputs')" onkeydown="handleOtpKey(event, 5, 'signup-otp-inputs')" />
+        </div>
+        <button id="verify-otp-btn" onclick="verifyEmailOtpCode()" class="btn btn-emerald" style="width:100%; padding:11px;" data-i18n="verify_otp_btn">✔ Verify & Open Profile</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <button type="button" onclick="resendEmailOtp()" class="link-btn" style="color:var(--primary);" data-i18n="resend_otp_btn">Resend OTP</button>
+          <button type="button" onclick="resetAuthForms()" class="link-btn" data-i18n="back_login_btn">← Back to Login</button>
+        </div>
+      </div>
+
+      <!-- STEP C: FORGOT PASSWORD + EMAIL OTP + NEW PASSWORD -->
+      <div id="auth-forgot-box" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label class="label" data-i18n="email_label">Email Address *</label>
+          <div style="display:flex; gap:6px;">
+            <input id="forgot-email-input" type="email" placeholder="name@email.com" class="input" />
+            <button id="send-reset-otp-btn" type="button" onclick="sendPasswordResetOtp()" class="btn btn-primary" style="white-space:nowrap;" data-i18n="send_otp_btn">Send OTP</button>
+          </div>
+        </div>
+
+        <div id="forgot-otp-verify-section" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <label class="label" data-i18n="enter_otp_label">Enter 6-Digit OTP Code *</label>
+          <div class="otp-grid" id="reset-otp-inputs">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 0, 'reset-otp-inputs')" onkeydown="handleOtpKey(event, 0, 'reset-otp-inputs')" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 1, 'reset-otp-inputs')" onkeydown="handleOtpKey(event, 1, 'reset-otp-inputs')" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 2, 'reset-otp-inputs')" onkeydown="handleOtpKey(event, 2, 'reset-otp-inputs')" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 3, 'reset-otp-inputs')" onkeydown="handleOtpKey(event, 3, 'reset-otp-inputs')" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 4, 'reset-otp-inputs')" onkeydown="handleOtpKey(event, 4, 'reset-otp-inputs')" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 5, 'reset-otp-inputs')" onkeydown="handleOtpKey(event, 5, 'reset-otp-inputs')" />
+          </div>
+          <div>
+            <label class="label" data-i18n="new_pass_label">New Password (Min 6 Characters) *</label>
+            <input id="forgot-new-password" type="password" minlength="6" placeholder="••••••" class="input" />
+          </div>
+          <button id="confirm-reset-btn" type="button" onclick="confirmResetWithOtp()" class="btn btn-emerald" style="width:100%; padding:11px;" data-i18n="update_pass_btn">✔ Verify OTP & Set New Password</button>
+        </div>
+
+        <button type="button" onclick="resetAuthForms()" class="link-btn" style="align-self:flex-start;" data-i18n="back_login_btn">← Back to Login</button>
+      </div>
     </div>
 
     <!-- 3. WORKER 3-STEP PROFILE WIZARD -->
     <div id="view-worker-wizard" class="hidden card" style="max-width:680px; margin:0 auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
         <div>
-          <h2 style="font-size:17px; font-weight:800;">Worker Profile & CV Builder</h2>
-          <p style="font-size:12px; color:var(--muted);">Complete 3 steps once to apply anywhere with 1 click.</p>
+          <h2 style="font-size:17px; font-weight:800;" data-i18n="cv_builder_title">Worker Profile & CV Builder</h2>
+          <p style="font-size:12px; color:var(--muted);" data-i18n="cv_builder_sub">Complete 3 steps once to apply anywhere with 1 click.</p>
         </div>
-        <button onclick="switchView('dashboard')" class="btn btn-soft">My Dashboard</button>
+        <button onclick="switchView('dashboard')" class="btn btn-soft" data-i18n="my_dashboard">My Dashboard</button>
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:18px; text-align:center;">
-        <div id="wiz-ind-1" class="badge badge-sky" style="justify-content:center; padding:8px; border-radius:12px;">1. Basic & Intro</div>
-        <div id="wiz-ind-2" class="badge badge-slate" style="justify-content:center; padding:8px; border-radius:12px;">2. Experiences</div>
-        <div id="wiz-ind-3" class="badge badge-slate" style="justify-content:center; padding:8px; border-radius:12px;">3. Education & Certs</div>
+        <div id="wiz-ind-1" class="badge badge-sky" style="justify-content:center; padding:8px; border-radius:12px;" data-i18n="wiz_s1">1. Basic & Intro</div>
+        <div id="wiz-ind-2" class="badge badge-slate" style="justify-content:center; padding:8px; border-radius:12px;" data-i18n="wiz_s2">2. Experiences</div>
+        <div id="wiz-ind-3" class="badge badge-slate" style="justify-content:center; padding:8px; border-radius:12px;" data-i18n="wiz_s3">3. Education & Certs</div>
       </div>
 
       <!-- STEP 1 -->
@@ -360,17 +468,17 @@
         <div style="display:flex; align-items:center; gap:14px;">
           <img id="w-photo-preview" src="https://ui-avatars.com/api/?name=Worker&background=0284c7&color=fff" style="width:64px; height:64px; border-radius:16px; object-fit:cover; border:1px solid var(--border);" />
           <div>
-            <label class="label">Profile Photo</label>
+            <label class="label" data-i18n="profile_photo">Profile Photo</label>
             <input type="file" accept="image/*" onchange="uploadProfileImage(event, 'w-photo-preview', 'photo_url')" style="font-size:12px;" />
           </div>
         </div>
         <div class="grid-2">
           <div>
-            <label class="label">Full Name *</label>
+            <label class="label" data-i18n="fullname_label">Full Name *</label>
             <input id="w-name" type="text" class="input" />
           </div>
           <div>
-            <label class="label">Trade / Job Role (Type Anything) *</label>
+            <label class="label" data-i18n="trade_label">Trade / Job Role *</label>
             <input id="w-trade" list="trade-suggestions" type="text" placeholder="e.g. Mechanical Fitter, Pipe Fitter, Helper" class="input" />
             <datalist id="trade-suggestions">
               <option value="Mechanical Fitter"><option value="Pipe Fitter"><option value="Mechanical Helper">
@@ -379,58 +487,58 @@
             </datalist>
           </div>
           <div>
-            <label class="label">WhatsApp Number *</label>
+            <label class="label" data-i18n="whatsapp_label">WhatsApp Number *</label>
             <input id="w-whatsapp" type="text" placeholder="+923001234567" class="input" />
           </div>
           <div>
-            <label class="label">Current City & Country *</label>
+            <label class="label" data-i18n="curr_loc_label">Current City & Country *</label>
             <input id="w-location" type="text" placeholder="e.g. Multan, Pakistan" class="input" />
           </div>
           <div>
-            <label class="label">Preferred Country for Job</label>
+            <label class="label" data-i18n="pref_country_label">Preferred Country for Job</label>
             <input id="w-pref-country" type="text" placeholder="e.g. Saudi Arabia, Qatar, Pakistan" class="input" />
           </div>
           <div>
-            <label class="label">Expected Salary & Joining Availability</label>
+            <label class="label" data-i18n="exp_salary_label">Expected Salary & Availability</label>
             <input id="w-salary-join" type="text" placeholder="e.g. 2,500 SAR / Immediate" class="input" />
           </div>
         </div>
         <div>
-          <label class="label">Introduction / About Yourself</label>
-          <textarea id="w-bio" rows="2" placeholder="Write a short introduction about your skills..." class="textarea"></textarea>
+          <label class="label" data-i18n="intro_label">Introduction / About Yourself</label>
+          <textarea id="w-bio" rows="2" class="textarea"></textarea>
         </div>
         <div style="display:flex; justify-content:flex-end;">
-          <button onclick="goWizardStep(2)" class="btn btn-primary" style="padding:10px 20px;">Next →</button>
+          <button onclick="goWizardStep(2)" class="btn btn-primary" style="padding:10px 20px;" data-i18n="next_btn">Next →</button>
         </div>
       </div>
 
       <!-- STEP 2 -->
       <div id="wiz-step-2" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; align-items:center; justify-content:space-between;">
-          <strong style="font-size:14px;">Work Experience (Add Multiple Companies)</strong>
-          <button type="button" onclick="addExperienceRow()" class="btn btn-outline">+ Add Another Company</button>
+          <strong style="font-size:14px;" data-i18n="work_exp_title">Work Experience</strong>
+          <button type="button" onclick="addExperienceRow()" class="btn btn-outline" data-i18n="add_company_btn">+ Add Another Company</button>
         </div>
         <div id="experience-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         <div style="display:flex; justify-content:space-between; padding-top:8px;">
-          <button onclick="goWizardStep(1)" class="btn btn-outline">← Back</button>
-          <button onclick="goWizardStep(3)" class="btn btn-primary" style="padding:10px 20px;">Next →</button>
+          <button onclick="goWizardStep(1)" class="btn btn-outline" data-i18n="back_btn">← Back</button>
+          <button onclick="goWizardStep(3)" class="btn btn-primary" style="padding:10px 20px;" data-i18n="next_btn">Next →</button>
         </div>
       </div>
 
       <!-- STEP 3 -->
       <div id="wiz-step-3" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
         <div>
-          <label class="label">Education Details</label>
+          <label class="label" data-i18n="edu_label">Education Details</label>
           <input id="w-education" type="text" placeholder="e.g. Matriculation / Intermediate / Diploma" class="input" />
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between;">
-          <strong style="font-size:14px;">Diplomas & Technical Certificates</strong>
-          <button type="button" onclick="addCertificateRow()" class="btn btn-outline">+ Add Certificate</button>
+          <strong style="font-size:14px;" data-i18n="certs_title">Diplomas & Technical Certificates</strong>
+          <button type="button" onclick="addCertificateRow()" class="btn btn-outline" data-i18n="add_cert_btn">+ Add Certificate</button>
         </div>
         <div id="certificate-list" style="display:flex; flex-direction:column; gap:8px;"></div>
         <div style="display:flex; justify-content:space-between; padding-top:10px;">
-          <button onclick="goWizardStep(2)" class="btn btn-outline">← Back</button>
-          <button id="save-cv-btn" onclick="saveWorkerProfile()" class="btn btn-emerald" style="padding:10px 22px;">✔ Save Profile & CV</button>
+          <button onclick="goWizardStep(2)" class="btn btn-outline" data-i18n="back_btn">← Back</button>
+          <button id="save-cv-btn" onclick="saveWorkerProfile()" class="btn btn-emerald" style="padding:10px 22px;" data-i18n="save_cv_btn">✔ Save Profile & CV</button>
         </div>
       </div>
     </div>
@@ -442,10 +550,10 @@
     <div id="view-post-job" class="hidden card" style="max-width:680px; margin:0 auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
         <div>
-          <h2 style="font-size:17px; font-weight:800;">Post a Verified Job</h2>
-          <p style="font-size:12px; color:var(--muted);">Clear requirements generate a tamper-proof Official QR Poster.</p>
+          <h2 style="font-size:17px; font-weight:800;" data-i18n="post_verified_title">Post a Verified Job</h2>
+          <p style="font-size:12px; color:var(--muted);" data-i18n="post_verified_sub">Clear requirements generate a tamper-proof Official QR Poster.</p>
         </div>
-        <button onclick="switchView('dashboard')" class="btn btn-soft">✕ Cancel</button>
+        <button onclick="switchView('dashboard')" class="btn btn-soft" data-i18n="cancel_btn">✕ Cancel</button>
       </div>
       <form onsubmit="submitNewJob(event)" style="display:flex; flex-direction:column; gap:12px;">
         <div class="grid-2">
@@ -482,67 +590,47 @@
         <div><label class="label">Required Certificates / Trade Test</label><input id="pj-certs" type="text" placeholder="e.g. Trade Diploma / Valve & Pump Test" class="input" /></div>
         <div><label class="label">Benefits (Visa, Ticket, Accommodation, Medical)</label><input id="pj-benefits" type="text" placeholder="e.g. Free Visa, Air Ticket, Accommodation" class="input" /></div>
         <div><label class="label">Full Job Description</label><textarea id="pj-desc" rows="2" class="textarea"></textarea></div>
-        <button id="submit-job-btn" type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Submit Job for Admin Approval →</button>
+        <button id="submit-job-btn" type="submit" class="btn btn-primary" style="width:100%; padding:11px;" data-i18n="submit_job_btn">Submit Job for Admin Approval →</button>
       </form>
     </div>
 
-    <!-- 6. AI TRADE & INTERVIEW COACH (PURE PHOTO + CUSTOM QUESTION MODE) -->
+    <!-- 6. AI ASSISTANT (CLEAN SINGLE-LINE HEADING, PHOTO UPLOAD & QUESTION INPUT ONLY) -->
     <div id="view-ai-coach" class="hidden card" style="max-width:740px; margin:0 auto; display:flex; flex-direction:column; gap:14px;">
-      <div style="display:flex; align-items:center; justify-content:space-between;">
-        <div>
-          <h2 style="font-size:17px; font-weight:800;">🤖 AI Trade & Interview Assistant</h2>
-          <p class="urdu" style="font-size:13px; color:var(--muted);">کسی بھی پمپ، والو، مشین یا اوزار کی تصویر لگائیں اور نیچے اپنا سوال لکھ کر پوچھیں</p>
-        </div>
-        <button onclick="switchView('home')" class="btn btn-soft">✕ Back</button>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <h2 style="font-size:16px; font-weight:800;" data-i18n="ai_heading">🤖 Upload picture for details</h2>
+        <button onclick="switchView('home')" class="btn btn-soft" data-i18n="back_btn">✕ Back</button>
       </div>
 
-      <!-- STEP 1: PHOTO UPLOAD -->
-      <div style="background:var(--primary-soft); border:1px solid #bae6fd; border-radius:14px; padding:14px;">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <div>
-            <strong style="font-size:13px; color:#0c4a6e;">📸 Step 1: Upload Machine / Tool Photo (تصویر اپ لوڈ کریں)</strong>
-            <div class="urdu" style="font-size:12px; color:#075985;">پمپ، والو، بیرنگ، گیج یا کسی بھی پرزے کی تصویر منتخب کریں</div>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <label class="btn btn-primary" style="cursor:pointer;">
-              📷 Upload Photo
-              <input id="ai-photo-input" type="file" accept="image/*" onchange="handleAiPhotoUpload(event)" class="hidden" />
-            </label>
-            <button id="ai-clear-photo-btn" onclick="clearAiPhoto()" class="btn btn-rose hidden">✕ Remove</button>
-          </div>
+      <!-- PHOTO UPLOAD BOX -->
+      <div style="background:var(--primary-soft); border:1px dashed #7dd3fc; border-radius:14px; padding:16px; text-align:center;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;">
+          <label class="btn btn-primary" style="cursor:pointer; padding:10px 18px;">
+            <span data-i18n="upload_photo_btn">📷 Upload Photo</span>
+            <input id="ai-photo-input" type="file" accept="image/*" onchange="handleAiPhotoUpload(event)" class="hidden" />
+          </label>
+          <button id="ai-clear-photo-btn" onclick="clearAiPhoto()" class="btn btn-rose hidden" data-i18n="remove_btn">✕ Remove</button>
         </div>
-        <div id="ai-photo-preview-box" class="hidden" style="display:flex; align-items:center; gap:12px; margin-top:12px; background:#fff; padding:10px; border-radius:12px; border:1px solid #bae6fd;">
-          <img id="ai-tool-img" style="width:90px; height:90px; border-radius:12px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" />
-          <div>
-            <span class="badge badge-emerald">✔ Photo Ready</span>
-            <p class="urdu" style="font-size:12px; color:#0f172a; margin-top:4px; font-weight:600;">تصویر لگ گئی ہے! اب نیچے خانے میں اپنا سوال لکھیں (مثلاً: اس کے بارے میں بتائیں، اس کے پارٹس بتائیں، یا اسے کھولنے کا طریقہ بتائیں) اور Send دبائیں۔</p>
-          </div>
+        <div id="ai-photo-preview-box" class="hidden" style="display:flex; align-items:center; justify-content:center; gap:12px; margin-top:12px; background:#fff; padding:10px; border-radius:12px; border:1px solid #bae6fd;">
+          <img id="ai-tool-img" style="width:88px; height:88px; border-radius:12px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" />
+          <span class="badge badge-emerald" data-i18n="photo_ready">✔ Photo Ready</span>
         </div>
       </div>
 
-      <!-- STEP 2: ASK YOUR QUESTION -->
-      <div style="display:flex; flex-direction:column; gap:6px;">
-        <label class="label">✍️ Step 2: Type Your Question (اپنا سوال لکھیں):</label>
-        <div style="display:flex; gap:8px;">
-          <input id="ai-question-input" onkeydown="if(event.key==='Enter') askAiVisionAssistant()" type="text" placeholder="مثلاً: مجھے اس پمپ کے بارے میں بتائیں / اس کے پارٹس / کھولنے کا پروسیجر..." class="input" />
-          <button id="ai-ask-btn" onclick="askAiVisionAssistant()" class="btn btn-dark" style="padding:0 18px; white-space:nowrap;">Send ➤</button>
-        </div>
+      <!-- QUESTION INPUT -->
+      <div style="display:flex; gap:8px;">
+        <input id="ai-question-input" onkeydown="if(event.key==='Enter') askAiVisionAssistant()" type="text" data-i18n-placeholder="ask_q_ph" placeholder="Ask your question..." class="input" />
+        <button id="ai-ask-btn" onclick="askAiVisionAssistant()" class="btn btn-dark" style="padding:0 18px; white-space:nowrap;" data-i18n="send_btn">Send ➤</button>
       </div>
 
-      <!-- AI ANSWER OUTPUT -->
-      <div id="ai-coach-output" style="background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:16px; font-size:13px; min-height:110px;">
-        <p class="urdu" style="color:#475569;">اوپر تصویر اپ لوڈ کریں اور نیچے سوال والے خانے میں اپنا سوال لکھ کر <strong>Send</strong> دبائیں—AI آپ کی تصویر کو دیکھ کر آپ کے سوال کے عین مطابق مکمل اردو اور انگریزی میں جواب دے گا۔</p>
-      </div>
+      <!-- CLEAN OUTPUT BOX -->
+      <div id="ai-coach-output" style="background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:16px; font-size:13px; min-height:110px;"></div>
     </div>
 
     <!-- 7. WHATSAPP COMMUNITY HUB -->
     <div id="view-whatsapp" class="hidden card" style="max-width:740px; margin:0 auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-        <div>
-          <h2 style="font-size:17px; font-weight:800;">💬 Official WhatsApp Community Hub</h2>
-          <p class="urdu" style="font-size:13px; color:var(--muted);">روزانہ تصدیق شدہ جاب الرٹس کے لیے اپنے مطلوبہ ملک کا آفیشل گروپ جوائن کریں</p>
-        </div>
-        <button onclick="switchView('home')" class="btn btn-soft">✕ Back</button>
+        <h2 style="font-size:17px; font-weight:800;" data-i18n="wa_hub_title">💬 Official WhatsApp Community Hub</h2>
+        <button onclick="switchView('home')" class="btn btn-soft" data-i18n="back_btn">✕ Back</button>
       </div>
       <div id="whatsapp-groups-grid" class="grid-2"></div>
     </div>
@@ -550,27 +638,24 @@
     <!-- 8. REVIEWS & SUCCESS STORIES -->
     <div id="view-reviews" class="hidden card" style="max-width:760px; margin:0 auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
-        <div>
-          <h2 style="font-size:17px; font-weight:800;">⭐ Reviews & Success Stories</h2>
-          <p class="urdu" style="font-size:13px; color:var(--muted);">جن ورکرز کو جاب ملی یا مطمئن کمپنیوں کے حقیقی تجربات اور ریویوز</p>
-        </div>
-        <button onclick="switchView('home')" class="btn btn-soft">✕ Back</button>
+        <h2 style="font-size:17px; font-weight:800;" data-i18n="reviews_title">⭐ Reviews & Success Stories</h2>
+        <button onclick="switchView('home')" class="btn btn-soft" data-i18n="back_btn">✕ Back</button>
       </div>
 
       <form onsubmit="submitNewReview(event)" style="background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px; display:flex; flex-direction:column; gap:10px;">
-        <strong style="font-size:13px;">Share Your Experience (اپنا ریویو شامل کریں)</strong>
+        <strong style="font-size:13px;" data-i18n="share_exp_title">Share Your Experience</strong>
         <div class="grid-3">
-          <input id="rev-name" type="text" required placeholder="Your Name / Company Name *" class="input" />
-          <input id="rev-role" type="text" required placeholder="Role & Country (e.g. Fitter - KSA) *" class="input" />
+          <input id="rev-name" type="text" required placeholder="Name / Company *" class="input" />
+          <input id="rev-role" type="text" required placeholder="Role & Country *" class="input" />
           <select id="rev-rating" class="select">
-            <option value="5">⭐⭐⭐⭐⭐ (5/5 Excellent)</option>
-            <option value="4">⭐⭐⭐⭐ (4/5 Very Good)</option>
-            <option value="3">⭐⭐⭐ (3/5 Good)</option>
+            <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+            <option value="4">⭐⭐⭐⭐ (4/5)</option>
+            <option value="3">⭐⭐⭐ (3/5)</option>
           </select>
         </div>
-        <textarea id="rev-text" rows="2" required placeholder="Write how TheWorldJob.com helped you get a job or hire verified workers..." class="textarea"></textarea>
+        <textarea id="rev-text" rows="2" required class="textarea"></textarea>
         <div style="display:flex; justify-content:flex-end;">
-          <button type="submit" class="btn btn-primary">Submit Review →</button>
+          <button type="submit" class="btn btn-primary" data-i18n="submit_rev_btn">Submit Review →</button>
         </div>
       </form>
 
@@ -580,16 +665,13 @@
     <!-- 9. SAFETY RULES, PRIVACY & ABOUT -->
     <div id="view-legal" class="hidden card" style="max-width:760px; margin:0 auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
-        <div>
-          <h2 id="legal-title" style="font-size:17px; font-weight:800;">Safety, Privacy & About TheWorldJob.com</h2>
-          <p class="urdu" style="font-size:13px; color:var(--muted);">حفاظتی اصول، پرائیویسی پالیسی اور ویب سائٹ کا تعارف</p>
-        </div>
-        <button onclick="switchView('home')" class="btn btn-soft">✕ Back</button>
+        <h2 id="legal-title" style="font-size:17px; font-weight:800;" data-i18n="legal_heading">Safety, Privacy & About TheWorldJob.com</h2>
+        <button onclick="switchView('home')" class="btn btn-soft" data-i18n="back_btn">✕ Back</button>
       </div>
       <div id="legal-body" style="display:flex; flex-direction:column; gap:14px; font-size:13px;"></div>
     </div>
 
-    <!-- 10. STRICT RLS ADMIN CONTROL CENTER (SOLE ADMIN: ma6343881@gmail.com) -->
+    <!-- 10. STRICT RLS ADMIN CONTROL CENTER (SOLE ADMIN: ma6343881@gmail.com — ACCESSIBLE ONLY VIA ?admin=true) -->
     <div id="view-admin" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
       <div style="background:var(--dark); color:#fff; border-radius:16px; padding:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
         <div>
@@ -608,15 +690,15 @@
     <div class="footer-inner">
       <strong style="color:var(--text);">© 2026 TheWorldJob.com — Global Verified Employment Portal</strong>
       <div style="display:flex; flex-wrap:wrap; gap:14px;">
-        <button onclick="openLegalPage('safety_about')" class="link-btn">About & Safety</button>
-        <button onclick="switchView('reviews')" class="link-btn">Reviews</button>
-        <button onclick="openLegalPage('privacy')" class="link-btn">Privacy Policy</button>
-        <button onclick="openLegalPage('terms')" class="link-btn">Safety Rules</button>
+        <button onclick="openLegalPage('safety_about')" class="link-btn" data-i18n="footer_about">About & Safety</button>
+        <button onclick="switchView('reviews')" class="link-btn" data-i18n="footer_reviews">Reviews</button>
+        <button onclick="openLegalPage('privacy')" class="link-btn" data-i18n="footer_privacy">Privacy Policy</button>
+        <button onclick="openLegalPage('terms')" class="link-btn" data-i18n="footer_rules">Safety Rules</button>
       </div>
     </div>
   </footer>
 
-  <!-- THREE-LINE SLIDE-OVER MENU DRAWER -->
+  <!-- THREE-LINE SLIDE-OVER MENU DRAWER (SINGLE SELECTED LANGUAGE ONLY — NO ADMIN BUTTON) -->
   <div id="menu-drawer" class="drawer-backdrop hidden" onclick="if(event.target===this) toggleDrawer(false)">
     <div class="drawer-panel">
       <div>
@@ -628,43 +710,40 @@
         <div id="drawer-user-box" style="background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px;"></div>
 
         <nav>
-          <button id="drawer-admin-btn" onclick="toggleDrawer(false); openAdminPanelIfAuthorized()" class="nav-btn hidden" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;">
-            <span>🔐 Admin Control Panel</span><span class="urdu" style="font-size:12px;">ایڈمن پینل</span>
-          </button>
           <button onclick="toggleDrawer(false); switchView('home')" class="nav-btn">
-            <span>🏠 Home Job Feed</span><span class="urdu" style="font-size:12px; color:var(--muted);">ہوم پیج</span>
+            <span>🏠</span><span data-i18n="nav_home">Home Job Feed</span>
           </button>
           <button onclick="toggleDrawer(false); openDashboardOrAuth()" class="nav-btn">
-            <span>📋 My Private Dashboard</span><span class="urdu" style="font-size:12px; color:var(--muted);">میرا ڈیش بورڈ</span>
+            <span>📋</span><span data-i18n="nav_dashboard">My Private Dashboard</span>
           </button>
           <button onclick="toggleDrawer(false); switchView('whatsapp')" class="nav-btn">
-            <span>💬 WhatsApp Community</span><span class="urdu" style="font-size:12px; color:var(--muted);">واٹس ایپ گروپس</span>
+            <span>💬</span><span data-i18n="nav_whatsapp">WhatsApp Community</span>
           </button>
           <button onclick="toggleDrawer(false); switchView('ai-coach')" class="nav-btn highlight-sky">
-            <span>🤖 AI Interview Assistant</span><span class="urdu" style="font-size:12px; color:#0369a1;">تصویر و سوال</span>
+            <span>🤖</span><span data-i18n="nav_ai">AI Interview Assistant</span>
           </button>
           <button onclick="toggleDrawer(false); switchView('reviews')" class="nav-btn highlight-amber">
-            <span>⭐ Reviews & Success</span><span class="urdu" style="font-size:12px; color:#b45309;">ریویوز</span>
+            <span>⭐</span><span data-i18n="nav_reviews">Reviews & Success</span>
           </button>
           <button onclick="toggleDrawer(false); openLegalPage('safety_about')" class="nav-btn highlight-emerald">
-            <span>🛡️ Safety, Privacy & About</span><span class="urdu" style="font-size:12px; color:#047857;">حفاظتی اصول</span>
+            <span>🛡️</span><span data-i18n="nav_safety">Safety, Privacy & About</span>
           </button>
         </nav>
 
         <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Account Access</div>
-          <button onclick="toggleDrawer(false); openAuthForRole('worker')" class="btn btn-outline" style="width:100%; justify-content:space-between; padding:10px 12px;">
-            <span>👷 Worker Login / CV</span><span class="urdu" style="color:var(--primary);">ورکر</span>
+          <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;" data-i18n="account_access">Account Access</div>
+          <button onclick="toggleDrawer(false); openAuthForRole('worker')" class="btn btn-outline" style="width:100%; justify-content:flex-start; padding:10px 12px;">
+            <span>👷</span><span data-i18n="worker_login_btn">Worker Login / CV</span>
           </button>
-          <button onclick="toggleDrawer(false); openAuthForRole('company')" class="btn btn-outline" style="width:100%; justify-content:space-between; padding:10px 12px;">
-            <span>🏢 Company / HR Login</span><span class="urdu" style="color:var(--emerald);">کمپنی</span>
+          <button onclick="toggleDrawer(false); openAuthForRole('company')" class="btn btn-outline" style="width:100%; justify-content:flex-start; padding:10px 12px;">
+            <span>🏢</span><span data-i18n="company_login_btn">Company / HR Login</span>
           </button>
         </div>
       </div>
 
       <div style="padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
         <span>TheWorldJob.com</span>
-        <span>Protected by Supabase RLS</span>
+        <span>Supabase RLS</span>
       </div>
     </div>
   </div>
@@ -677,6 +756,390 @@
   <div id="toast-box" class="toast hidden"></div>
 
   <script>
+    // ================= MULTI-LANGUAGE TRANSLATIONS =================
+    const TRANSLATIONS = {
+      en: {
+        dir: "ltr", aiLangName: "English",
+        safety_prefix: "⚠️ Safety Alert:", safety_text: "Never pay money for a job or visa.",
+        brand_sub: "Global & Local Employment Hub", post_job: "+ Post Job",
+        hero_title: "Our mission is to provide employment opportunities to everyone",
+        hero_sub: "Verified jobs across Industries, Textile Mills, Hotels, Plazas, Shops & Offices worldwide.",
+        wa_groups_btn: "💬 Official WhatsApp Groups", search_ph: "Search job title, trade, company...",
+        all_countries: "🌍 All World Countries", all_cities: "📍 All Cities", all_sectors: "🏢 All Sectors",
+        verified_jobs: "Verified Active Jobs", close_btn: "✕ Close", back_btn: "✕ Back",
+        login_tab: "Login", signup_tab: "Sign Up (New)", email_label: "Email Address *",
+        pass_label: "Password (Min 6 Characters) *", fullname_label: "Full Name / Company Name *",
+        whatsapp_label: "WhatsApp / Mobile Number *", emp_type_label: "Employer Account Type *",
+        emp_company: "Registered Company / Business Owner", emp_hr: "HR Manager / Recruitment Team",
+        continue_btn: "Continue →", forgot_pass_btn: "Forgot Password?",
+        otp_sent_title: "6-Digit OTP Sent to Email:", enter_otp_label: "Enter 6-Digit OTP Code *",
+        verify_otp_btn: "✔ Verify & Open Profile", resend_otp_btn: "Resend OTP",
+        back_login_btn: "← Back to Login", send_otp_btn: "Send OTP",
+        new_pass_label: "New Password (Min 6 Characters) *", update_pass_btn: "✔ Verify OTP & Set New Password",
+        ai_heading: "🤖 Upload picture for details", upload_photo_btn: "📷 Upload Photo",
+        remove_btn: "✕ Remove", photo_ready: "✔ Photo Ready", ask_q_ph: "Ask your question...",
+        send_btn: "Send ➤", nav_home: "Home Job Feed", nav_dashboard: "My Private Dashboard",
+        nav_whatsapp: "WhatsApp Community", nav_ai: "AI Interview Assistant",
+        nav_reviews: "Reviews & Success", nav_safety: "Safety, Privacy & About",
+        account_access: "Account Access", worker_login_btn: "Worker Login / CV",
+        company_login_btn: "Company / HR Login", guest_title: "Guest Visitor",
+        guest_sub: "Login as Worker or Company below", logout_btn: "Logout",
+        footer_about: "About & Safety", footer_reviews: "Reviews",
+        footer_privacy: "Privacy Policy", footer_rules: "Safety Rules",
+        wa_hub_title: "💬 Official WhatsApp Community Hub", reviews_title: "⭐ Reviews & Success Stories",
+        share_exp_title: "Share Your Experience", submit_rev_btn: "Submit Review →",
+        legal_heading: "Safety, Privacy & About TheWorldJob.com",
+        cv_builder_title: "Worker Profile & CV Builder", cv_builder_sub: "Complete 3 steps once to apply anywhere with 1 click.",
+        my_dashboard: "My Dashboard", wiz_s1: "1. Basic & Intro", wiz_s2: "2. Experiences", wiz_s3: "3. Education & Certs",
+        profile_photo: "Profile Photo", trade_label: "Trade / Job Role *", curr_loc_label: "Current City & Country *",
+        pref_country_label: "Preferred Country for Job", exp_salary_label: "Expected Salary & Availability",
+        intro_label: "Introduction / About Yourself", next_btn: "Next →", work_exp_title: "Work Experience",
+        add_company_btn: "+ Add Another Company", edu_label: "Education Details",
+        certs_title: "Diplomas & Technical Certificates", add_cert_btn: "+ Add Certificate",
+        save_cv_btn: "✔ Save Profile & CV", post_verified_title: "Post a Verified Job",
+        post_verified_sub: "Clear requirements generate a tamper-proof Official QR Poster.",
+        cancel_btn: "✕ Cancel", submit_job_btn: "Submit Job for Admin Approval →"
+      },
+      ur: {
+        dir: "rtl", aiLangName: "Urdu (اردو) with English technical mechanical terms",
+        safety_prefix: "⚠️ حفاظتی انتباہ:", safety_text: "نوکری یا ویزا کے نام پر کسی کو ہرگز پیسے نہ دیں۔",
+        brand_sub: "عالمی اور مقامی روزگار مرکز", post_job: "+ جاب پوسٹ کریں",
+        hero_title: "ہمارا مقصد تمام لوگوں کو روزگار (جاب) فراہم کرنا ہے",
+        hero_sub: "دنیا بھر کی انڈسٹریز، ٹیکسٹائل ملز، ہوٹلز، پلازوں، دکانوں اور دفاتر میں تصدیق شدہ نوکریاں۔",
+        wa_groups_btn: "💬 آفیشل واٹس ایپ گروپس", search_ph: "جاب کا نام، ٹریڈ یا کمپنی تلاش کریں...",
+        all_countries: "🌍 تمام ممالک", all_cities: "📍 تمام شہر", all_sectors: "🏢 تمام شعبے",
+        verified_jobs: "تصدیق شدہ فعال جابز", close_btn: "✕ بند کریں", back_btn: "✕ واپس",
+        login_tab: "لاگ اِن", signup_tab: "نیا اکاؤنٹ (Sign Up)", email_label: "ای میل ایڈریس *",
+        pass_label: "پاسورڈ (کم از کم 6 حروف) *", fullname_label: "مکمل نام / کمپنی کا نام *",
+        whatsapp_label: "واٹس ایپ / موبائل نمبر *", emp_type_label: "اکاؤنٹ کی قسم *",
+        emp_company: "رجسٹرڈ کمپنی / کاروباری مالک", emp_hr: "ایچ آر مینیجر / ریکروٹمنٹ ٹیم",
+        continue_btn: "آگے بڑھیں →", forgot_pass_btn: "پاسورڈ بھول گئے ہیں؟",
+        otp_sent_title: "آپ کے ای میل پر 6 ہندسوں کا OTP کوڈ بھیج دیا گیا ہے:", enter_otp_label: "6 ہندسوں کا OTP کوڈ درج کریں *",
+        verify_otp_btn: "✔ تصدیق کریں اور پروفائل کھولیں", resend_otp_btn: "دوبارہ OTP بھیجیں",
+        back_login_btn: "← لاگ اِن پر واپس جائیں", send_otp_btn: "OTP بھیجیں",
+        new_pass_label: "نیا پاسورڈ (کم از کم 6 حروف) *", update_pass_btn: "✔ OTP کی تصدیق کریں اور نیا پاسورڈ رکھیں",
+        ai_heading: "🤖 تفصیل کے لیے تصویر لگائیں", upload_photo_btn: "📷 تصویر لگائیں",
+        remove_btn: "✕ ہٹائیں", photo_ready: "✔ تصویر تیار ہے", ask_q_ph: "اپنا سوال لکھیں...",
+        send_btn: "بھیجیں ➤", nav_home: "ہوم جاب فیڈ", nav_dashboard: "میرا پرائیویٹ ڈیش بورڈ",
+        nav_whatsapp: "واٹس ایپ کمیونٹی", nav_ai: "AI انٹرویو اسسٹنٹ",
+        nav_reviews: "ریویوز اور کامیابیاں", nav_safety: "حفاظتی اصول، پرائیویسی اور تعارف",
+        account_access: "اکاؤنٹ تک رسائی", worker_login_btn: "ورکر لاگ اِن / سی وی",
+        company_login_btn: "کمپنی / ایچ آر لاگ اِن", guest_title: "مہمان وزٹر",
+        guest_sub: "نیچے ورکر یا کمپنی کے طور پر لاگ اِن کریں", logout_btn: "لاگ آؤٹ",
+        footer_about: "تعارف اور حفاظت", footer_reviews: "ریویوز",
+        footer_privacy: "پرائیویسی پالیسی", footer_rules: "حفاظتی اصول",
+        wa_hub_title: "💬 آفیشل واٹس ایپ کمیونٹی حب", reviews_title: "⭐ ریویوز اور کامیابی کی کہانیاں",
+        share_exp_title: "اپنا تجربہ شیئر کریں", submit_rev_btn: "ریویو جمع کروائیں →",
+        legal_heading: "حفاظتی اصول، پرائیویسی اور تعارف",
+        cv_builder_title: "ورکر پروفائل اور سی وی بلڈر", cv_builder_sub: "ایک بار 3 مراحل مکمل کریں اور ایک کلک سے کہیں بھی اپلائی کریں۔",
+        my_dashboard: "میرا ڈیش بورڈ", wiz_s1: "1. بنیادی معلومات", wiz_s2: "2. تجربہ", wiz_s3: "3. تعلیم اور سرٹیفکیٹ",
+        profile_photo: "پروفائل تصویر", trade_label: "ٹریڈ / کام کا شعبہ *", curr_loc_label: "موجودہ شہر اور ملک *",
+        pref_country_label: "جاب کے لیے پسندیدہ ملک", exp_salary_label: "متوقع تنخواہ اور دستیابی",
+        intro_label: "اپنا مختصر تعارف", next_btn: "اگلا مرحلہ →", work_exp_title: "کام کا تجربہ",
+        add_company_btn: "+ مزید کمپنی شامل کریں", edu_label: "تعلیمی قابلیت",
+        certs_title: "ڈپلومہ اور ٹیکنیکل سرٹیفکیٹس", add_cert_btn: "+ سرٹیفکیٹ شامل کریں",
+        save_cv_btn: "✔ پروفائل اور سی وی محفوظ کریں", post_verified_title: "تصدیق شدہ جاب پوسٹ کریں",
+        post_verified_sub: "مکمل تفصیلات سے آفیشل QR پوسٹر تیار ہوتا ہے۔",
+        cancel_btn: "✕ منسوخ کریں", submit_job_btn: "ایڈمن کی منظوری کے لیے جاب بھیجیں →"
+      },
+      roman: {
+        dir: "ltr", aiLangName: "Roman Urdu (Urdu written in English alphabet)",
+        safety_prefix: "⚠️ Safety Alert:", safety_text: "Naukri ya visa ke naam par kisi ko hargiz paise na dein.",
+        brand_sub: "Global & Local Employment Hub", post_job: "+ Post Job",
+        hero_title: "Hamara maqsad tamam logon ko rozgar (job) faraham karna hai",
+        hero_sub: "Duniya bhar ki Industries, Textile Mills, Hotels, Plazas, Shops aur Offices mein verified jobs.",
+        wa_groups_btn: "💬 Official WhatsApp Groups", search_ph: "Job title, trade ya company search karein...",
+        all_countries: "🌍 Tamam Mumalik", all_cities: "📍 Tamam Shehar", all_sectors: "🏢 Tamam Sectors",
+        verified_jobs: "Verified Active Jobs", close_btn: "✕ Band Karein", back_btn: "✕ Wapis",
+        login_tab: "Login", signup_tab: "Naya Account (Sign Up)", email_label: "Email Address *",
+        pass_label: "Password (Kam az kam 6 huroof) *", fullname_label: "Poora Naam / Company Naam *",
+        whatsapp_label: "WhatsApp / Mobile Number *", emp_type_label: "Account ki Qisam *",
+        emp_company: "Registered Company / Business Owner", emp_hr: "HR Manager / Recruitment Team",
+        continue_btn: "Aage Barhein →", forgot_pass_btn: "Password Bhool Gaye Hain?",
+        otp_sent_title: "Aap ke Email par 6-Digit OTP bhej diya gaya hai:", enter_otp_label: "6-Digit OTP Code Likhein *",
+        verify_otp_btn: "✔ Verify Karein aur Profile Kholein", resend_otp_btn: "Dobara OTP Bhejein",
+        back_login_btn: "← Login par Wapis Jayein", send_otp_btn: "OTP Bhejein",
+        new_pass_label: "Naya Password (Min 6 Characters) *", update_pass_btn: "✔ OTP Verify & Naya Password Set Karein",
+        ai_heading: "🤖 Tafseel ke liye tasveer lagayein", upload_photo_btn: "📷 Photo Lagayein",
+        remove_btn: "✕ Hatayein", photo_ready: "✔ Photo Tayyar Hai", ask_q_ph: "Apna sawal likhein...",
+        send_btn: "Bhejein ➤", nav_home: "Home Job Feed", nav_dashboard: "Mera Private Dashboard",
+        nav_whatsapp: "WhatsApp Community", nav_ai: "AI Interview Assistant",
+        nav_reviews: "Reviews & Success", nav_safety: "Safety, Privacy & About",
+        account_access: "Account Access", worker_login_btn: "Worker Login / CV",
+        company_login_btn: "Company / HR Login", guest_title: "Guest Visitor",
+        guest_sub: "Neechay Worker ya Company login karein", logout_btn: "Logout",
+        footer_about: "About & Safety", footer_reviews: "Reviews",
+        footer_privacy: "Privacy Policy", footer_rules: "Safety Rules",
+        wa_hub_title: "💬 Official WhatsApp Community Hub", reviews_title: "⭐ Reviews & Success Stories",
+        share_exp_title: "Apna Tajurba Share Karein", submit_rev_btn: "Review Submit Karein →",
+        legal_heading: "Safety, Privacy & About TheWorldJob.com",
+        cv_builder_title: "Worker Profile & CV Builder", cv_builder_sub: "Ek baar 3 steps mukammal karein aur 1 click se apply karein.",
+        my_dashboard: "Mera Dashboard", wiz_s1: "1. Basic & Intro", wiz_s2: "2. Tajurba", wiz_s3: "3. Taleem & Certs",
+        profile_photo: "Profile Photo", trade_label: "Trade / Job Role *", curr_loc_label: "Maujooda Shehar aur Mulk *",
+        pref_country_label: "Job ke liye Pasandeeda Mulk", exp_salary_label: "Mutawaqqa Tankhwah",
+        intro_label: "Apna Mukhtasar Taaruf", next_btn: "Next →", work_exp_title: "Work Experience",
+        add_company_btn: "+ Aur Company Shamil Karein", edu_label: "Taleemi Qabliyat",
+        certs_title: "Diplomas & Certificates", add_cert_btn: "+ Certificate Shamil Karein",
+        save_cv_btn: "✔ Profile & CV Save Karein", post_verified_title: "Verified Job Post Karein",
+        post_verified_sub: "Saaf maloomat se Official QR Poster banta hai.",
+        cancel_btn: "✕ Cancel", submit_job_btn: "Admin Approval ke liye Bhejein →"
+      },
+      ar: {
+        dir: "rtl", aiLangName: "Arabic (العربية)",
+        safety_prefix: "⚠️ تنبيه أمني:", safety_text: "لا تدفع أي أموال مقابل وظيفة أو تأشيرة أبداً.",
+        brand_sub: "مركز التوظيف العالمي والمحلي", post_job: "+ نشر وظيفة",
+        hero_title: "هدفنا توفير فرص العمل للجميع",
+        hero_sub: "وظائف موثقة في المصانع، شركات النسيج، الفنادق، المجمعات التجارية، المتاجر والمكاتب حول العالم.",
+        wa_groups_btn: "💬 مجموعات واتساب الرسمية", search_ph: "ابحث عن المسمى الوظيفي، المهنة، الشركة...",
+        all_countries: "🌍 جميع دول العالم", all_cities: "📍 جميع المدن", all_sectors: "🏢 جميع القطاعات",
+        verified_jobs: "الوظائف النشطة الموثقة", close_btn: "✕ إغلاق", back_btn: "✕ رجوع",
+        login_tab: "تسجيل الدخول", signup_tab: "حساب جديد", email_label: "البريد الإلكتروني *",
+        pass_label: "كلمة المرور (6 أحرف على الأقل) *", fullname_label: "الاسم الكامل / اسم الشركة *",
+        whatsapp_label: "رقم الواتساب / الجوال *", emp_type_label: "نوع حساب صاحب العمل *",
+        emp_company: "شركة مسجلة / صاحب عمل", emp_hr: "مدير موارد بشرية / فريق توظيف",
+        continue_btn: "متابعة →", forgot_pass_btn: "نسيت كلمة المرور؟",
+        otp_sent_title: "تم إرسال رمز التحقق (6 أرقام) إلى بريدك الإلكتروني:", enter_otp_label: "أدخل رمز التحقق المكون من 6 أرقام *",
+        verify_otp_btn: "✔ تحقق وافتح الملف الشخصي", resend_otp_btn: "إعادة إرسال الرمز",
+        back_login_btn: "← العودة لتسجيل الدخول", send_otp_btn: "إرسال الرمز",
+        new_pass_label: "كلمة المرور الجديدة (6 أحرف على الأقل) *", update_pass_btn: "✔ تأكيد الرمز وتعيين كلمة مرور جديدة",
+        ai_heading: "🤖 ارفع صورة لمعرفة التفاصيل", upload_photo_btn: "📷 رفع صورة",
+        remove_btn: "✕ إزالة", photo_ready: "✔ الصورة جاهزة", ask_q_ph: "اكتب سؤالك هنا...",
+        send_btn: "إرسال ➤", nav_home: "الوظائف الرئيسية", nav_dashboard: "لوحة التحكم الخاصة بي",
+        nav_whatsapp: "مجتمع واتساب", nav_ai: "مساعد المقابلات الذكي",
+        nav_reviews: "التقييمات وقصص النجاح", nav_safety: "الأمان والخصوصية ومن نحن",
+        account_access: "الوصول إلى الحساب", worker_login_btn: "دخول الباحث عن عمل / السيرة الذاتية",
+        company_login_btn: "دخول الشركات / الموارد البشرية", guest_title: "زائر",
+        guest_sub: "سجل الدخول كعامل أو شركة أدناه", logout_btn: "تسجيل الخروج",
+        footer_about: "من نحن والأمان", footer_reviews: "التقييمات",
+        footer_privacy: "سياسة الخصوصية", footer_rules: "قواعد الأمان",
+        wa_hub_title: "💬 مركز مجتمع واتساب الرسمي", reviews_title: "⭐ التقييمات وقصص النجاح",
+        share_exp_title: "شارك تجربتك", submit_rev_btn: "إرسال التقييم →",
+        legal_heading: "الأمان والخصوصية ومن نحن",
+        cv_builder_title: "منشئ الملف الشخصي والسيرة الذاتية", cv_builder_sub: "أكمل 3 خطوات مرة واحدة للتقديم بنقرة واحدة.",
+        my_dashboard: "لوحة التحكم", wiz_s1: "1. البيانات الأساسية", wiz_s2: "2. الخبرات", wiz_s3: "3. التعليم والشهادات",
+        profile_photo: "الصورة الشخصية", trade_label: "المهنة / الوظيفة *", curr_loc_label: "المدينة والدولة الحالية *",
+        pref_country_label: "الدولة المفضلة للعمل", exp_salary_label: "الراتب المتوقع والجاهزية",
+        intro_label: "نبذة تعريفية عنك", next_btn: "التالي →", work_exp_title: "الخبرة العملية",
+        add_company_btn: "+ إضافة شركة أخرى", edu_label: "المؤهل الدراسي",
+        certs_title: "الدبلومات والشهادات الفنية", add_cert_btn: "+ إضافة شهادة",
+        save_cv_btn: "✔ حفظ الملف والسيرة الذاتية", post_verified_title: "نشر وظيفة موثقة",
+        post_verified_sub: "المتطلبات الواضحة تنشئ ملصق QR رسمي موثق.",
+        cancel_btn: "✕ إلغاء", submit_job_btn: "إرسال الوظيفة لموافقة الإدارة →"
+      },
+      fa: {
+        dir: "rtl", aiLangName: "Persian / Farsi (فارسی)",
+        safety_prefix: "⚠️ هشدار امنیتی:", safety_text: "هرگز بابت شغل یا ویزا به کسی پول ندهید.",
+        brand_sub: "مرکز کاریابی جهانی و محلی", post_job: "+ ثبت آگهی شغل",
+        hero_title: "هدف ما فراهم کردن فرصت شغلی برای همه است",
+        hero_sub: "مشاغل تایید شده در صنایع، کارخانه‌های نساجی، هتل‌ها، پاساژها، فروشگاه‌ها و دفاتر سراسر جهان.",
+        wa_groups_btn: "💬 گروه‌های رسمی واتساپ", search_ph: "جستجوی عنوان شغلی، حرفه یا شرکت...",
+        all_countries: "🌍 همه کشورهای جهان", all_cities: "📍 همه شهرها", all_sectors: "🏢 همه بخش‌ها",
+        verified_jobs: "مشاغل فعال تایید شده", close_btn: "✕ بستن", back_btn: "✕ بازگشت",
+        login_tab: "ورود", signup_tab: "ثبت‌نام جدید", email_label: "آدرس ایمیل *",
+        pass_label: "رمز عبور (حداقل 6 کاراکتر) *", fullname_label: "نام کامل / نام شرکت *",
+        whatsapp_label: "شماره واتساپ / موبایل *", emp_type_label: "نوع حساب کارفرما *",
+        emp_company: "شرکت ثبت‌شده / صاحب کسب‌وکار", emp_hr: "مدیر منابع انسانی / تیم استخدام",
+        continue_btn: "ادامه →", forgot_pass_btn: "رمز عبور را فراموش کرده‌اید؟",
+        otp_sent_title: "کد تایید 6 رقمی به ایمیل شما ارسال شد:", enter_otp_label: "کد تایید 6 رقمی را وارد کنید *",
+        verify_otp_btn: "✔ تایید و باز کردن پروفایل", resend_otp_btn: "ارسال مجدد کد",
+        back_login_btn: "← بازگشت به ورود", send_otp_btn: "ارسال کد",
+        new_pass_label: "رمز عبور جدید (حداقل 6 کاراکتر) *", update_pass_btn: "✔ تایید کد و ثبت رمز جدید",
+        ai_heading: "🤖 برای جزئیات تصویر را بارگذاری کنید", upload_photo_btn: "📷 بارگذاری تصویر",
+        remove_btn: "✕ حذف", photo_ready: "✔ تصویر آماده است", ask_q_ph: "سوال خود را بنویسید...",
+        send_btn: "ارسال ➤", nav_home: "صفحه اصلی مشاغل", nav_dashboard: "داشبورد خصوصی من",
+        nav_whatsapp: "انجمن واتساپ", nav_ai: "دستیار هوشمند مصاحبه",
+        nav_reviews: "نظرات و موفقیت‌ها", nav_safety: "ایمنی، حریم خصوصی و درباره ما",
+        account_access: "دسترسی به حساب", worker_login_btn: "ورود کارجو / رزومه",
+        company_login_btn: "ورود شرکت / منابع انسانی", guest_title: "کاربر مهمان",
+        guest_sub: "از پایین به عنوان کارجو یا شرکت وارد شوید", logout_btn: "خروج",
+        footer_about: "درباره ما و ایمنی", footer_reviews: "نظرات",
+        footer_privacy: "سیاست حفظ حریم خصوصی", footer_rules: "قوانین ایمنی",
+        wa_hub_title: "💬 مرکز رسمی انجمن واتساپ", reviews_title: "⭐ نظرات و داستان‌های موفقیت",
+        share_exp_title: "تجربه خود را به اشتراک بگذارید", submit_rev_btn: "ثبت نظر →",
+        legal_heading: "قوانین ایمنی، حریم خصوصی و درباره ما",
+        cv_builder_title: "سازنده پروفایل و رزومه کارجو", cv_builder_sub: "یک بار 3 مرحله را تکمیل کنید و با یک کلیک درخواست دهید.",
+        my_dashboard: "داشبورد من", wiz_s1: "1. اطلاعات پایه", wiz_s2: "2. سوابق کاری", wiz_s3: "3. تحصیلات و مدارک",
+        profile_photo: "عکس پروفایل", trade_label: "حرفه / عنوان شغلی *", curr_loc_label: "شهر و کشور فعلی *",
+        pref_country_label: "کشور مورد نظر برای کار", exp_salary_label: "حقوق درخواستی و زمان شروع",
+        intro_label: "معرفی کوتاه درباره خودتان", next_btn: "بعدی →", work_exp_title: "سوابق کاری",
+        add_company_btn: "+ افزودن شرکت دیگر", edu_label: "تحصیلات",
+        certs_title: "دیپلم‌ها و گواهینامه‌های فنی", add_cert_btn: "+ افزودن گواهینامه",
+        save_cv_btn: "✔ ذخیره پروفایل و رزومه", post_verified_title: "ثبت شغل تایید شده",
+        post_verified_sub: "شرایط شفاف پوستر رسمی QR تولید می‌کند.",
+        cancel_btn: "✕ لغو", submit_job_btn: "ارسال آگهی برای تایید مدیر →"
+      },
+      hi: {
+        dir: "ltr", aiLangName: "Hindi (हिन्दी)",
+        safety_prefix: "⚠️ सुरक्षा चेतावनी:", safety_text: "नौकरी या वीज़ा के नाम पर किसी को भी पैसे न दें।",
+        brand_sub: "वैश्विक और स्थानीय रोजगार केंद्र", post_job: "+ जॉब पोस्ट करें",
+        hero_title: "हमारा उद्देश्य सभी लोगों को रोजगार प्रदान करना है",
+        hero_sub: "दुनिया भर की इंडस्ट्रीज, टेक्सटाइल मिल्स, होटल्स, प्लाज़ा, दुकानों और ऑफिसों में सत्यापित नौकरियां।",
+        wa_groups_btn: "💬 आधिकारिक व्हाट्सएप ग्रुप", search_ph: "जॉब टाइटल, ट्रेड या कंपनी खोजें...",
+        all_countries: "🌍 सभी देश", all_cities: "📍 सभी शहर", all_sectors: "🏢 सभी सेक्टर",
+        verified_jobs: "सत्यापित सक्रिय नौकरियां", close_btn: "✕ बंद करें", back_btn: "✕ वापस",
+        login_tab: "लॉगिन", signup_tab: "नया अकाउंट (Sign Up)", email_label: "ईमेल पता *",
+        pass_label: "पासवर्ड (कम से कम 6 अक्षर) *", fullname_label: "पूरा नाम / कंपनी का नाम *",
+        whatsapp_label: "व्हाट्सएप / मोबाइल नंबर *", emp_type_label: "अकाउंट का प्रकार *",
+        emp_company: "पंजीकृत कंपनी / व्यवसाय मालिक", emp_hr: "एचआर मैनेजर / भर्ती टीम",
+        continue_btn: "आगे बढ़ें →", forgot_pass_btn: "पासवर्ड भूल गए हैं?",
+        otp_sent_title: "आपके ईमेल पर 6-अंकों का OTP भेजा गया है:", enter_otp_label: "6-अंकों का OTP कोड दर्ज करें *",
+        verify_otp_btn: "✔ सत्यापित करें और प्रोफ़ाइल खोलें", resend_otp_btn: "OTP पुनः भेजें",
+        back_login_btn: "← लॉगिन पर वापस जाएं", send_otp_btn: "OTP भेजें",
+        new_pass_label: "नया पासवर्ड (कम से कम 6 अक्षर) *", update_pass_btn: "✔ OTP सत्यापित करें और नया पासवर्ड सेट करें",
+        ai_heading: "🤖 विवरण के लिए फोटो अपलोड करें", upload_photo_btn: "📷 फोटो अपलोड करें",
+        remove_btn: "✕ हटाएं", photo_ready: "✔ फोटो तैयार है", ask_q_ph: "अपना प्रश्न लिखें...",
+        send_btn: "भेजें ➤", nav_home: "होम जॉब फीड", nav_dashboard: "मेरा निजी डैशबोर्ड",
+        nav_whatsapp: "व्हाट्सएप कम्युनिटी", nav_ai: "AI इंटरव्यू असिस्टेंट",
+        nav_reviews: "समीक्षाएं और सफलता", nav_safety: "सुरक्षा, गोपनीयता और परिचय",
+        account_access: "अकाउंट एक्सेस", worker_login_btn: "वर्कर लॉगिन / CV",
+        company_login_btn: "कंपनी / HR लॉगिन", guest_title: "अतिथि विज़िटर",
+        guest_sub: "नीचे वर्कर या कंपनी के रूप में लॉगिन करें", logout_btn: "लॉगआउट",
+        footer_about: "परिचय और सुरक्षा", footer_reviews: "समीक्षाएं",
+        footer_privacy: "गोपनीयता नीति", footer_rules: "सुरक्षा नियम",
+        wa_hub_title: "💬 आधिकारिक व्हाट्सएप कम्युनिटी हब", reviews_title: "⭐ समीक्षाएं और सफलता की कहानियां",
+        share_exp_title: "अपना अनुभव साझा करें", submit_rev_btn: "समीक्षा सबमिट करें →",
+        legal_heading: "सुरक्षा नियम, गोपनीयता और परिचय",
+        cv_builder_title: "वर्कर प्रोफ़ाइल और CV बिल्डर", cv_builder_sub: "एक बार 3 चरण पूरे करें और एक क्लिक से कहीं भी आवेदन करें।",
+        my_dashboard: "मेरा डैशबोर्ड", wiz_s1: "1. बुनियादी जानकारी", wiz_s2: "2. अनुभव", wiz_s3: "3. शिक्षा और प्रमाण पत्र",
+        profile_photo: "प्रोफ़ाइल फोटो", trade_label: "ट्रेड / जॉब रोल *", curr_loc_label: "वर्तमान शहर और देश *",
+        pref_country_label: "नौकरी के लिए पसंदीदा देश", exp_salary_label: "अपेक्षित वेतन और उपलब्धता",
+        intro_label: "अपना संक्षिप्त परिचय", next_btn: "अगला →", work_exp_title: "कार्य अनुभव",
+        add_company_btn: "+ एक और कंपनी जोड़ें", edu_label: "शिक्षा विवरण",
+        certs_title: "डिप्लोमा और तकनीकी प्रमाण पत्र", add_cert_btn: "+ प्रमाण पत्र जोड़ें",
+        save_cv_btn: "✔ प्रोफ़ाइल और CV सहेजें", post_verified_title: "सत्यापित जॉब पोस्ट करें",
+        post_verified_sub: "स्पष्ट विवरण से आधिकारिक QR पोस्टर बनता है।",
+        cancel_btn: "✕ रद्द करें", submit_job_btn: "एडमिन अनुमोदन के लिए सबमिट करें →"
+      },
+      bn: {
+        dir: "ltr", aiLangName: "Bengali (বাংলা)",
+        safety_prefix: "⚠️ নিরাপত্তা সতর্কতা:", safety_text: "চাকরি বা ভিসার নামে কাউকে কখনো টাকা দেবেন না।",
+        brand_sub: "বৈশ্বিক ও স্থানীয় কর্মসংস্থান কেন্দ্র", post_job: "+ জব পোস্ট করুন",
+        hero_title: "আমাদের লক্ষ্য সকল মানুষকে কর্মসংস্থান প্রদান করা",
+        hero_sub: "বিশ্বজুড়ে ইন্ডাস্ট্রি, টেক্সটাইল মিল, হোটেল, প্লাজা, দোকান ও অফিসে যাচাইকৃত চাকরি।",
+        wa_groups_btn: "💬 অফিসিয়াল হোয়াটসঅ্যাপ গ্রুপ", search_ph: "চাকরির শিরোনাম, ট্রেড বা কোম্পানি খুঁজুন...",
+        all_countries: "🌍 বিশ্বের সব দেশ", all_cities: "📍 সব শহর", all_sectors: "🏢 সব সেক্টর",
+        verified_jobs: "যাচাইকৃত সক্রিয় চাকরি", close_btn: "✕ বন্ধ করুন", back_btn: "✕ ফিরে যান",
+        login_tab: "লগইন", signup_tab: "নতুন অ্যাকাউন্ট", email_label: "ইমেইল ঠিকানা *",
+        pass_label: "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *", fullname_label: "পূর্ণ নাম / কোম্পানির নাম *",
+        whatsapp_label: "হোয়াটসঅ্যাপ / মোবাইল নম্বর *", emp_type_label: "অ্যাকাউন্টের ধরন *",
+        emp_company: "নিবন্ধিত কোম্পানি / ব্যবসার মালিক", emp_hr: "এইচআর ম্যানেজার / নিয়োগ দল",
+        continue_btn: "এগিয়ে যান →", forgot_pass_btn: "পাসওয়ার্ড ভুলে গেছেন?",
+        otp_sent_title: "আপনার ইমেইলে ৬-সংখ্যার OTP পাঠানো হয়েছে:", enter_otp_label: "৬-সংখ্যার OTP কোড লিখুন *",
+        verify_otp_btn: "✔ যাচাই করুন এবং প্রোফাইল খুলুন", resend_otp_btn: "পুনরায় OTP পাঠান",
+        back_login_btn: "← লগইনে ফিরে যান", send_otp_btn: "OTP পাঠান",
+        new_pass_label: "নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *", update_pass_btn: "✔ OTP যাচাই ও নতুন পাসওয়ার্ড সেট করুন",
+        ai_heading: "🤖 বিস্তারিত জানতে ছবি আপলোড করুন", upload_photo_btn: "📷 ছবি আপলোড করুন",
+        remove_btn: "✕ সরান", photo_ready: "✔ ছবি প্রস্তুত", ask_q_ph: "আপনার প্রশ্ন লিখুন...",
+        send_btn: "পাঠান ➤", nav_home: "হোম জব ফিড", nav_dashboard: "আমার ব্যক্তিগত ড্যাশবোর্ড",
+        nav_whatsapp: "হোয়াটসঅ্যাপ কমিউনিটি", nav_ai: "AI ইন্টারভিউ অ্যাসিস্ট্যান্ট",
+        nav_reviews: "রিভিউ ও সাফল্য", nav_safety: "নিরাপত্তা, গোপনীয়তা ও পরিচিতি",
+        account_access: "অ্যাকাউন্ট অ্যাক্সেস", worker_login_btn: "কর্মী লগইন / সিভি",
+        company_login_btn: "কোম্পানি / HR লগইন", guest_title: "অতিথি ভিজিটর",
+        guest_sub: "নিচে কর্মী বা কোম্পানি হিসেবে লগইন করুন", logout_btn: "লগআউট",
+        footer_about: "পরিচিতি ও নিরাপত্তা", footer_reviews: "রিভিউ",
+        footer_privacy: "গোপনীয়তা নীতি", footer_rules: "নিরাপত্তা নিয়ম",
+        wa_hub_title: "💬 অফিসিয়াল হোয়াটসঅ্যাপ কমিউনিটি হাব", reviews_title: "⭐ রিভিউ এবং সাফল্যের গল্প",
+        share_exp_title: "আপনার অভিজ্ঞতা শেয়ার করুন", submit_rev_btn: "রিভিউ জমা দিন →",
+        legal_heading: "নিরাপত্তা নিয়ম, গোপনীয়তা ও পরিচিতি",
+        cv_builder_title: "কর্মী প্রোফাইল ও সিভি বিল্ডার", cv_builder_sub: "একবার ৩টি ধাপ সম্পন্ন করুন এবং এক ক্লিকে আবেদন করুন।",
+        my_dashboard: "আমার ড্যাশবোর্ড", wiz_s1: "১. মৌলিক তথ্য", wiz_s2: "২. অভিজ্ঞতা", wiz_s3: "৩. শিক্ষা ও সনদ",
+        profile_photo: "প্রোফাইল ছবি", trade_label: "ট্রেড / পদের নাম *", curr_loc_label: "বর্তমান শহর ও দেশ *",
+        pref_country_label: "চাকরির জন্য পছন্দের দেশ", exp_salary_label: "প্রত্যাশিত বেতন",
+        intro_label: "আপনার সংক্ষিপ্ত পরিচয়", next_btn: "পরবর্তী →", work_exp_title: "কাজের অভিজ্ঞতা",
+        add_company_btn: "+ আরও কোম্পানি যোগ করুন", edu_label: "শিক্ষাগত যোগ্যতা",
+        certs_title: "ডিপ্লোমা ও কারিগরি সনদ", add_cert_btn: "+ সনদ যোগ করুন",
+        save_cv_btn: "✔ প্রোফাইল ও সিভি সংরক্ষণ করুন", post_verified_title: "যাচাইকৃত জব পোস্ট করুন",
+        post_verified_sub: "স্পষ্ট বিবরণ থেকে অফিসিয়াল QR পোস্টার তৈরি হয়।",
+        cancel_btn: "✕ বাতিল", submit_job_btn: "অ্যাডমিন অনুমোদনের জন্য জমা দিন →"
+      },
+      tl: {
+        dir: "ltr", aiLangName: "Filipino / Tagalog",
+        safety_prefix: "⚠️ Paalala sa Kaligtasan:", safety_text: "Huwag magbayad ng pera para sa trabaho o visa.",
+        brand_sub: "Global at Lokal na Sentro ng Trabaho", post_job: "+ Mag-post ng Trabaho",
+        hero_title: "Ang aming misyon ay magbigay ng trabaho sa lahat",
+        hero_sub: "Mga beripikadong trabaho sa Industriya, Textile Mills, Hotel, Plaza, Tindahan at Opisina sa buong mundo.",
+        wa_groups_btn: "💬 Opisyal na WhatsApp Groups", search_ph: "Maghanap ng trabaho, trade, kumpanya...",
+        all_countries: "🌍 Lahat ng Bansa", all_cities: "📍 Lahat ng Lungsod", all_sectors: "🏢 Lahat ng Sektor",
+        verified_jobs: "Mga Beripikadong Trabaho", close_btn: "✕ Isara", back_btn: "✕ Bumalik",
+        login_tab: "Mag-login", signup_tab: "Mag-sign Up (Bago)", email_label: "Email Address *",
+        pass_label: "Password (Min 6 Characters) *", fullname_label: "Buong Pangalan / Pangalan ng Kumpanya *",
+        whatsapp_label: "WhatsApp / Mobile Number *", emp_type_label: "Uri ng Account *",
+        emp_company: "Rehistradong Kumpanya / May-ari", emp_hr: "HR Manager / Recruitment Team",
+        continue_btn: "Magpatuloy →", forgot_pass_btn: "Nakalimutan ang Password?",
+        otp_sent_title: "Ipinadala ang 6-Digit OTP sa iyong Email:", enter_otp_label: "Ilagay ang 6-Digit OTP Code *",
+        verify_otp_btn: "✔ I-verify at Buksan ang Profile", resend_otp_btn: "Ipadala Muli ang OTP",
+        back_login_btn: "← Bumalik sa Login", send_otp_btn: "Ipadala ang OTP",
+        new_pass_label: "Bagong Password (Min 6 Characters) *", update_pass_btn: "✔ I-verify ang OTP at Itakda ang Bagong Password",
+        ai_heading: "🤖 Mag-upload ng larawan para sa detalye", upload_photo_btn: "📷 Mag-upload ng Larawan",
+        remove_btn: "✕ Alisin", photo_ready: "✔ Handa na ang Larawan", ask_q_ph: "Itanong ang iyong katanungan...",
+        send_btn: "Ipadala ➤", nav_home: "Home Job Feed", nav_dashboard: "Aking Pribadong Dashboard",
+        nav_whatsapp: "Komunidad sa WhatsApp", nav_ai: "AI Interview Assistant",
+        nav_reviews: "Mga Review at Tagumpay", nav_safety: "Kaligtasan, Privacy at Tungkol sa Amin",
+        account_access: "Access sa Account", worker_login_btn: "Worker Login / CV",
+        company_login_btn: "Company / HR Login", guest_title: "Bisita",
+        guest_sub: "Mag-login bilang Worker o Kumpanya sa ibaba", logout_btn: "Mag-logout",
+        footer_about: "Tungkol at Kaligtasan", footer_reviews: "Mga Review",
+        footer_privacy: "Patakaran sa Privacy", footer_rules: "Mga Panuntunan sa Kaligtasan",
+        wa_hub_title: "💬 Opisyal na WhatsApp Community Hub", reviews_title: "⭐ Mga Review at Kwento ng Tagumpay",
+        share_exp_title: "Ibahagi ang Iyong Karanasan", submit_rev_btn: "Ipasa ang Review →",
+        legal_heading: "Kaligtasan, Privacy at Tungkol sa TheWorldJob.com",
+        cv_builder_title: "Tagagawa ng Profile at CV", cv_builder_sub: "Kumpletuhin ang 3 hakbang nang isang beses upang mag-apply sa isang click.",
+        my_dashboard: "Aking Dashboard", wiz_s1: "1. Pangunahing Impormasyon", wiz_s2: "2. Karanasan", wiz_s3: "3. Edukasyon at Sertipiko",
+        profile_photo: "Larawan sa Profile", trade_label: "Trade / Trabaho *", curr_loc_label: "Kasalukuyang Lungsod at Bansa *",
+        pref_country_label: "Nais na Bansa para sa Trabaho", exp_salary_label: "Inaasahang Sahod",
+        intro_label: "Maikling Pagpapakilala", next_btn: "Susunod →", work_exp_title: "Karanasan sa Trabaho",
+        add_company_btn: "+ Magdagdag ng Kumpanya", edu_label: "Edukasyon",
+        certs_title: "Mga Diploma at Sertipiko", add_cert_btn: "+ Magdagdag ng Sertipiko",
+        save_cv_btn: "✔ I-save ang Profile at CV", post_verified_title: "Mag-post ng Beripikadong Trabaho",
+        post_verified_sub: "Ang malinaw na detalye ay gumagawa ng Opisyal na QR Poster.",
+        cancel_btn: "✕ Kanselahin", submit_job_btn: "Ipasa para sa Pag-apruba ng Admin →"
+      }
+    };
+
+    let currentLang = localStorage.getItem("twj_lang") || "en";
+
+    function toggleLangMenu(e) {
+      e.stopPropagation();
+      document.getElementById("lang-dropdown").classList.toggle("hidden");
+    }
+    document.addEventListener("click", () => {
+      const dd = document.getElementById("lang-dropdown");
+      if (dd) dd.classList.add("hidden");
+    });
+
+    function setLanguage(lang) {
+      if (!TRANSLATIONS[lang]) lang = "en";
+      currentLang = lang;
+      localStorage.setItem("twj_lang", lang);
+      const dict = TRANSLATIONS[lang];
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = dict.dir;
+
+      document.querySelectorAll(".lang-opt").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (dict[key]) el.placeholder = dict[key];
+      });
+
+      renderDrawerUserBox();
+      renderJobs();
+      const dd = document.getElementById("lang-dropdown");
+      if (dd) dd.classList.add("hidden");
+    }
+
+    function t(key) {
+      return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || key;
+    }
+
     // ================= SUPABASE CONFIGURATION =================
     const SUPABASE_URL = "https://rkhvnxyfffhbcawsjurv.supabase.co";
     const SUPABASE_KEY = "sb_publishable_pGmHWUFF0t6nak8dZTe9sg_GNhEzAHx";
@@ -705,7 +1168,8 @@
       jobs: [],
       reviews: [],
       savedJobs: JSON.parse(localStorage.getItem("twj_saved_jobs") || "[]"),
-      geminiApiKey: localStorage.getItem("twj_admin_gemini_key") || ""
+      geminiApiKey: localStorage.getItem("twj_admin_gemini_key") || "",
+      pendingSignupData: null
     };
 
     function isSoleAdmin() {
@@ -713,14 +1177,14 @@
     }
 
     function showToast(msg) {
-      const t = document.getElementById("toast-box");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add("hidden"), 3000);
+      const box = document.getElementById("toast-box");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 3200);
     }
 
-    // ================= AUTHENTICATION & PROFILE SYNC =================
+    // ================= AUTHENTICATION, EMAIL OTP & FORGOT PASSWORD =================
     async function initAuth() {
       const { data } = await sb.auth.getSession();
       if (data && data.session) {
@@ -738,8 +1202,6 @@
       if (!appState.sessionUser) { appState.profile = null; return; }
       const { data } = await sb.from("profiles").select("*").eq("id", appState.sessionUser.id).maybeSingle();
       appState.profile = data || null;
-      const adminBtn = document.getElementById("drawer-admin-btn");
-      if (adminBtn) adminBtn.classList.toggle("hidden", !isSoleAdmin());
     }
 
     async function loadGeminiKeyFromCloud() {
@@ -760,29 +1222,55 @@
       if (appState.sessionUser) {
         await sb.from("profiles").update({ website: key }).eq("id", appState.sessionUser.id);
       }
-      showToast(key ? "✔ Admin Gemini AI Key saved & active for all visitors!" : "AI Key cleared.");
+      showToast(key ? "✔ Admin Gemini AI Key saved & active!" : "AI Key cleared.");
     }
 
     function openAuthForRole(role) {
       document.getElementById("auth-role").value = role;
-      document.getElementById("auth-title").textContent = role === "worker" ? "Worker Sign Up / Login" : "Company / HR Recruiter Access";
+      document.getElementById("auth-title").textContent = role === "worker" ? t("worker_login_btn") : t("company_login_btn");
       document.getElementById("employer-type-box").classList.toggle("hidden", role !== "company");
+      resetAuthForms();
       setAuthMode("login");
       switchView("auth");
+    }
+
+    function resetAuthForms() {
+      document.getElementById("auth-tabs-row").classList.remove("hidden");
+      document.getElementById("auth-main-form").classList.remove("hidden");
+      document.getElementById("auth-otp-box").classList.add("hidden");
+      document.getElementById("auth-forgot-box").classList.add("hidden");
     }
 
     function setAuthMode(mode) {
       document.getElementById("auth-mode").value = mode;
       document.getElementById("signup-extra").classList.toggle("hidden", mode !== "signup");
+      document.getElementById("forgot-link-row").classList.toggle("hidden", mode !== "login");
       document.getElementById("tab-login").style.background = mode === "login" ? "#fff" : "transparent";
       document.getElementById("tab-signup").style.background = mode === "signup" ? "#fff" : "transparent";
+    }
+
+    // 6-Digit OTP Box Auto-Focus Helpers
+    function handleOtpInput(el, idx, containerId) {
+      el.value = el.value.replace(/[^0-9]/g, "");
+      const boxes = document.querySelectorAll(`#${containerId} .otp-digit`);
+      if (el.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+    }
+    function handleOtpKey(e, idx, containerId) {
+      const boxes = document.querySelectorAll(`#${containerId} .otp-digit`);
+      if (e.key === "Backspace" && !boxes[idx].value && idx > 0) boxes[idx - 1].focus();
+    }
+    function readOtpCode(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} .otp-digit`)).map(i => i.value.trim()).join("");
+    }
+    function clearOtpBoxes(containerId) {
+      document.querySelectorAll(`#${containerId} .otp-digit`).forEach(i => i.value = "");
     }
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById("auth-submit-btn");
       btn.disabled = true;
-      btn.textContent = "Please wait...";
+      btn.textContent = "...";
 
       const role = document.getElementById("auth-role").value;
       const mode = document.getElementById("auth-mode").value;
@@ -795,8 +1283,8 @@
           if (error) throw error;
           appState.sessionUser = data.user;
           await loadUserProfile();
-          showToast("✔ Logged in successfully!");
-          if (isSoleAdmin() && !appState.profile) {
+          showToast("✔ Logged in!");
+          if (isSoleAdmin() && new URLSearchParams(window.location.search).get("admin") === "true") {
             openAdminPanelIfAuthorized();
           } else {
             switchView("dashboard");
@@ -810,7 +1298,7 @@
           if (error) throw error;
           if (!data.user) throw new Error("Sign up failed.");
 
-          const profilePayload = {
+          appState.pendingSignupData = {
             id: data.user.id,
             role: role,
             emp_subtype: empSubtype,
@@ -820,20 +1308,145 @@
             photo_url: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${role === 'worker' ? '0284c7' : '0f172a'}&color=fff`,
             verified: false
           };
-          const { error: profErr } = await sb.from("profiles").upsert(profilePayload);
-          if (profErr) throw profErr;
 
-          appState.sessionUser = data.user;
-          await loadUserProfile();
-          showToast("✔ Account created!");
-          if (role === "worker") openWorkerWizard();
-          else switchView("dashboard");
+          // If Supabase returned an active session immediately (Confirm Email disabled), still send Email OTP for verification
+          if (data.session) {
+            await sb.auth.signInWithOtp({ email });
+          }
+
+          document.getElementById("auth-tabs-row").classList.add("hidden");
+          document.getElementById("auth-main-form").classList.add("hidden");
+          document.getElementById("auth-otp-box").classList.remove("hidden");
+          document.getElementById("otp-target-email").textContent = email;
+          clearOtpBoxes("signup-otp-inputs");
+          showToast("✔ 6-Digit OTP sent to " + email);
         }
       } catch (err) {
-        showToast("⚠️ " + (err.message || "Authentication error"));
+        showToast("⚠️ " + (err.message || "Error"));
       } finally {
         btn.disabled = false;
-        btn.textContent = "Continue →";
+        btn.textContent = t("continue_btn");
+      }
+    }
+
+    async function resendEmailOtp() {
+      const email = document.getElementById("otp-target-email").textContent.trim();
+      if (!email) return;
+      const { error } = await sb.auth.signInWithOtp({ email });
+      if (error) return showToast("⚠️ " + error.message);
+      showToast("✔ New OTP sent to " + email);
+    }
+
+    async function verifyEmailOtpCode() {
+      const email = document.getElementById("otp-target-email").textContent.trim();
+      const token = readOtpCode("signup-otp-inputs");
+      if (token.length !== 6) return showToast("⚠️ Enter 6-digit OTP code.");
+
+      const btn = document.getElementById("verify-otp-btn");
+      btn.disabled = true;
+      btn.textContent = "...";
+
+      try {
+        let verifiedUser = null;
+        // Try signup verification first, then email OTP fallback
+        let res = await sb.auth.verifyOtp({ email, token, type: "signup" });
+        if (res.error) {
+          res = await sb.auth.verifyOtp({ email, token, type: "email" });
+        }
+        if (res.error) throw res.error;
+        verifiedUser = res.data.user || res.data.session?.user;
+
+        if (verifiedUser && appState.pendingSignupData) {
+          appState.pendingSignupData.id = verifiedUser.id;
+          await sb.from("profiles").upsert(appState.pendingSignupData);
+        }
+
+        appState.sessionUser = verifiedUser;
+        await loadUserProfile();
+        resetAuthForms();
+        showToast("✔ Email Verified!");
+
+        if (appState.profile && appState.profile.role === "worker") {
+          openWorkerWizard();
+        } else {
+          switchView("dashboard");
+        }
+      } catch (err) {
+        showToast("⚠️ " + (err.message || "Invalid OTP code"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("verify_otp_btn");
+      }
+    }
+
+    // FORGOT PASSWORD WITH 6-DIGIT EMAIL OTP & NEW PASSWORD
+    function openForgotPasswordStep() {
+      document.getElementById("auth-tabs-row").classList.add("hidden");
+      document.getElementById("auth-main-form").classList.add("hidden");
+      document.getElementById("auth-otp-box").classList.add("hidden");
+      document.getElementById("auth-forgot-box").classList.remove("hidden");
+      document.getElementById("forgot-otp-verify-section").classList.add("hidden");
+      const typedEmail = document.getElementById("auth-identifier").value.trim();
+      if (typedEmail) document.getElementById("forgot-email-input").value = typedEmail;
+    }
+
+    async function sendPasswordResetOtp() {
+      const email = document.getElementById("forgot-email-input").value.trim().toLowerCase();
+      if (!email) return showToast("⚠️ Enter your email address.");
+      const btn = document.getElementById("send-reset-otp-btn");
+      btn.disabled = true;
+      btn.textContent = "...";
+
+      try {
+        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+        if (error) {
+          // Fallback to resetPasswordForEmail if OTP is configured via recovery template
+          const rec = await sb.auth.resetPasswordForEmail(email);
+          if (rec.error) throw rec.error;
+        }
+        document.getElementById("forgot-otp-verify-section").classList.remove("hidden");
+        clearOtpBoxes("reset-otp-inputs");
+        showToast("✔ 6-Digit OTP sent to " + email);
+      } catch (err) {
+        showToast("⚠️ " + (err.message || "Could not send OTP"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("send_otp_btn");
+      }
+    }
+
+    async function confirmResetWithOtp() {
+      const email = document.getElementById("forgot-email-input").value.trim().toLowerCase();
+      const token = readOtpCode("reset-otp-inputs");
+      const newPassword = document.getElementById("forgot-new-password").value;
+
+      if (token.length !== 6) return showToast("⚠️ Enter 6-digit OTP code.");
+      if (!newPassword || newPassword.length < 6) return showToast("⚠️ New password must be at least 6 characters.");
+
+      const btn = document.getElementById("confirm-reset-btn");
+      btn.disabled = true;
+      btn.textContent = "...";
+
+      try {
+        let res = await sb.auth.verifyOtp({ email, token, type: "email" });
+        if (res.error) {
+          res = await sb.auth.verifyOtp({ email, token, type: "recovery" });
+        }
+        if (res.error) throw res.error;
+
+        const { error: updErr } = await sb.auth.updateUser({ password: newPassword });
+        if (updErr) throw updErr;
+
+        appState.sessionUser = res.data.user || res.data.session?.user;
+        await loadUserProfile();
+        resetAuthForms();
+        showToast("✔ Password updated & logged in!");
+        switchView("dashboard");
+      } catch (err) {
+        showToast("⚠️ " + (err.message || "Invalid OTP or password error"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("update_pass_btn");
       }
     }
 
@@ -841,29 +1454,15 @@
       await sb.auth.signOut();
       appState.sessionUser = null;
       appState.profile = null;
-      document.getElementById("drawer-admin-btn").classList.add("hidden");
       toggleDrawer(false);
       switchView("home");
       showToast("Logged out");
     }
 
-    // ================= SECRET & STRICT RLS ADMIN ACCESS =================
-    let logoClicks = 0, logoTimer = null;
-    function handleLogoSecretClick() {
-      logoClicks++;
-      clearTimeout(logoTimer);
-      logoTimer = setTimeout(() => { logoClicks = 0; }, 1800);
-      if (logoClicks >= 5) {
-        logoClicks = 0;
-        openAdminPanelIfAuthorized();
-      } else {
-        switchView("home");
-      }
-    }
-
+    // ================= HIDDEN DEDICATED-URL ADMIN ACCESS ONLY (?admin=true) =================
     function openAdminPanelIfAuthorized() {
       if (!isSoleAdmin()) {
-        showToast("🔒 Restricted: Admin login required.");
+        showToast("🔒 Restricted Access.");
         return openAuthForRole("worker");
       }
       switchView("admin");
@@ -889,18 +1488,19 @@
 
     function renderDrawerUserBox() {
       const box = document.getElementById("drawer-user-box");
+      if (!box) return;
       if (!appState.sessionUser) {
-        box.innerHTML = `<strong style="font-size:13px;">Guest Visitor</strong><div style="font-size:11px; color:var(--muted);">Login as Worker or Company below</div>`;
+        box.innerHTML = `<strong style="font-size:13px;">${t("guest_title")}</strong><div style="font-size:11px; color:var(--muted);">${t("guest_sub")}</div>`;
       } else {
         const name = appState.profile ? appState.profile.name : appState.sessionUser.email;
-        const role = isSoleAdmin() ? "ADMIN" : (appState.profile ? appState.profile.role : "USER");
+        const role = appState.profile ? appState.profile.role : "USER";
         box.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between;">
             <div>
               <strong style="font-size:13px;">${name}</strong>
               <div style="font-size:11px; color:var(--primary); font-weight:700; text-transform:uppercase;">${role}</div>
             </div>
-            <button onclick="logoutUser()" class="btn btn-rose" style="padding:5px 10px;">Logout</button>
+            <button onclick="logoutUser()" class="btn btn-rose" style="padding:5px 10px;">${t("logout_btn")}</button>
           </div>`;
       }
     }
@@ -909,7 +1509,7 @@
     function updateCityOptions() {
       const country = document.getElementById("filter-country").value;
       const citySel = document.getElementById("filter-city");
-      citySel.innerHTML = `<option value="ALL">📍 All Cities</option>`;
+      citySel.innerHTML = `<option value="ALL">${t("all_cities")}</option>`;
       (CITIES_BY_COUNTRY[country] || []).forEach(c => {
         citySel.innerHTML += `<option value="${c}">${c}</option>`;
       });
@@ -944,15 +1544,15 @@
       document.getElementById("job-count").textContent = filtered.length;
       const pill = document.getElementById("active-user-pill");
       if (appState.sessionUser) {
-        const label = isSoleAdmin() ? `Admin (${ADMIN_EMAIL})` : (appState.profile ? appState.profile.name : appState.sessionUser.email);
-        pill.innerHTML = `Logged in: <strong>${label}</strong> (<button onclick="${isSoleAdmin() ? 'openAdminPanelIfAuthorized()' : "switchView('dashboard')"}" class="link-btn" style="color:var(--primary); text-decoration:underline;">${isSoleAdmin() ? 'Admin Panel' : 'Dashboard'}</button>)`;
+        const label = appState.profile ? appState.profile.name : appState.sessionUser.email;
+        pill.innerHTML = `<strong>${label}</strong> (<button onclick="switchView('dashboard')" class="link-btn" style="color:var(--primary); text-decoration:underline;">${t("my_dashboard")}</button>)`;
       } else {
-        pill.innerHTML = `<button onclick="openAuthForRole('worker')" class="link-btn" style="color:var(--primary);">Worker Login</button> • <button onclick="openAuthForRole('company')" class="link-btn" style="color:var(--emerald);">Company Login</button>`;
+        pill.innerHTML = `<button onclick="openAuthForRole('worker')" class="link-btn" style="color:var(--primary);">${t("worker_login_btn")}</button> • <button onclick="openAuthForRole('company')" class="link-btn" style="color:var(--emerald);">${t("company_login_btn")}</button>`;
       }
 
       const grid = document.getElementById("jobs-grid");
       if (!filtered.length) {
-        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); font-size:13px;">No verified active jobs match your filter right now. Check back soon or post a verified job!</div>`;
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); font-size:13px;">No verified active jobs match your filter right now.</div>`;
         return;
       }
 
@@ -975,20 +1575,20 @@
               </div>
             </div>
             <button onclick="toggleSaveJob('${j.id}')" class="btn ${isSaved ? 'badge-amber' : 'btn-outline'}" style="padding:5px 9px;">
-              ${isSaved ? '★ Saved' : '☆'}
+              ${isSaved ? '★' : '☆'}
             </button>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <span class="badge badge-slate">📍 ${j.city}, ${j.country}</span>
             <span class="badge badge-emerald">💰 ${j.salary}</span>
-            <span class="badge badge-sky">📅 Last Date: ${j.deadline}</span>
+            <span class="badge badge-sky">📅 ${j.deadline}</span>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
             <div style="display:flex; align-items:center; gap:6px;">
-              <button onclick="openOfficialPosterModal('${j.id}')" class="btn btn-soft" style="padding:6px 10px;">🪪 Official QR Poster</button>
-              <button onclick="reportJob('${j.id}')" class="link-btn" style="color:var(--rose);">🚩 Report</button>
+              <button onclick="openOfficialPosterModal('${j.id}')" class="btn btn-soft" style="padding:6px 10px;">🪪 QR Poster</button>
+              <button onclick="reportJob('${j.id}')" class="link-btn" style="color:var(--rose);">🚩</button>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
               <button onclick="openJobDetailModal('${j.id}')" class="btn btn-outline" style="padding:6px 11px;">Details</button>
@@ -1013,14 +1613,14 @@
       const file = e.target.files[0];
       if (!file || !appState.sessionUser) return;
       try {
-        showToast("Uploading image...");
+        showToast("Uploading...");
         const url = await uploadFileToSupabase(file, "avatars");
         document.getElementById(imgId).src = url;
         await sb.from("profiles").update({ [column]: url }).eq("id", appState.sessionUser.id);
         await loadUserProfile();
-        showToast("✔ Image uploaded!");
+        showToast("✔ Uploaded!");
       } catch (err) {
-        showToast("⚠️ Upload failed: " + err.message);
+        showToast("⚠️ " + err.message);
       }
     }
 
@@ -1087,7 +1687,7 @@
     async function saveWorkerProfile() {
       const btn = document.getElementById("save-cv-btn");
       btn.disabled = true;
-      btn.textContent = "Saving...";
+      btn.textContent = "...";
       try {
         const experiences = Array.from(document.querySelectorAll(".exp-row")).map(r => ({
           company: r.querySelector(".exp-comp").value.trim(),
@@ -1114,13 +1714,13 @@
         const { error } = await sb.from("profiles").update(updates).eq("id", appState.sessionUser.id);
         if (error) throw error;
         await loadUserProfile();
-        showToast("✔ Profile & CV Saved!");
+        showToast("✔ Saved!");
         switchView("dashboard");
       } catch (err) {
         showToast("⚠️ " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "✔ Save Profile & CV";
+        btn.textContent = t("save_cv_btn");
       }
     }
 
@@ -1219,17 +1819,12 @@
                   <div style="font-size:12px; color:var(--muted);">${u.emp_subtype === 'hr' ? 'HR / Recruitment Team' : 'Registered Company'} • ${u.website || 'Website not set'}</div>
                 </div>
               </div>
-              <button onclick="openPostJobAction()" class="btn btn-primary">+ Post New Job</button>
+              <button onclick="openPostJobAction()" class="btn btn-primary">${t("post_job")}</button>
             </div>
           </div>
 
           <div class="card" style="display:flex; flex-direction:column; gap:10px;">
             <h3 style="font-size:14px; font-weight:800;">1. Company / HR Verification Documents & Official Website</h3>
-            <p style="font-size:12px; color:var(--muted);">
-              ${u.emp_subtype === 'hr'
-                ? 'HR / Recruiter requirement: Upload Official Company Employee ID Card & Photo. Admin approval is required before posting jobs.'
-                : 'Company requirement: Upload Company Registration / Business License & Official Website link. Admin approval is required before posting jobs.'}
-            </p>
             <div class="grid-3">
               <input id="comp-web-input" type="url" value="${u.website || ''}" placeholder="https://yourcompany.com" class="input" />
               <input id="comp-about-input" type="text" value="${u.bio || ''}" placeholder="Short company description..." class="input" />
@@ -1239,7 +1834,7 @@
               </label>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              <button onclick="saveEmployerDetails()" class="btn btn-dark">Save & Submit for Admin Approval</button>
+              <button onclick="saveEmployerDetails()" class="btn btn-dark">Save & Submit</button>
               <label class="btn btn-soft" style="cursor:pointer;">📷 Change Logo <input type="file" accept="image/*" onchange="uploadProfileImage(event, 'comp-logo-img', 'photo_url')" class="hidden" /></label>
             </div>
           </div>
@@ -1267,7 +1862,7 @@
                     <div style="background:#f8fafc; padding:10px; border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
                       <div>
                         <div style="font-size:13px; font-weight:700;">${w.name} — <span style="color:var(--primary);">${w.trade || 'Worker'}</span></div>
-                        <div style="font-size:11px; color:var(--muted);">📅 Applied Date & Time: <strong>${dt}</strong> • Status: <strong>${a.status}</strong></div>
+                        <div style="font-size:11px; color:var(--muted);">📅 ${dt} • Status: <strong>${a.status}</strong></div>
                       </div>
                       <div style="display:flex; flex-wrap:wrap; gap:6px;">
                         <button onclick="openWorkerCvModal('${w.id}', false)" class="btn btn-outline" style="padding:5px 9px;">View CV</button>
@@ -1288,14 +1883,14 @@
       const f = e.target.files[0];
       if (!f || !appState.sessionUser) return;
       try {
-        showToast("Uploading verification document...");
+        showToast("Uploading...");
         const url = await uploadFileToSupabase(f, "verification_docs");
         await sb.from("profiles").update({ doc_url: url, doc_name: f.name }).eq("id", appState.sessionUser.id);
         await loadUserProfile();
-        showToast("✔ Document uploaded!");
+        showToast("✔ Uploaded!");
         renderDashboard();
       } catch (err) {
-        showToast("⚠️ Upload failed: " + err.message);
+        showToast("⚠️ " + err.message);
       }
     }
 
@@ -1305,7 +1900,7 @@
       const { error } = await sb.from("profiles").update({ website, bio }).eq("id", appState.sessionUser.id);
       if (error) return showToast("⚠️ " + error.message);
       await loadUserProfile();
-      showToast("✔ Details saved & submitted for Admin approval!");
+      showToast("✔ Saved!");
       renderDashboard();
     }
 
@@ -1324,7 +1919,7 @@
       e.preventDefault();
       const btn = document.getElementById("submit-job-btn");
       btn.disabled = true;
-      btn.textContent = "Submitting...";
+      btn.textContent = "...";
       try {
         const payload = {
           company_id: appState.sessionUser.id,
@@ -1345,20 +1940,19 @@
         };
         const { error } = await sb.from("jobs").insert(payload);
         if (error) throw error;
-        showToast("✔ Job submitted for Admin approval!");
+        showToast("✔ Submitted!");
         switchView("dashboard");
       } catch (err) {
         showToast("⚠️ " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Submit Job for Admin Approval →";
+        btn.textContent = t("submit_job_btn");
       }
     }
 
     // ================= APPLY, SAVE, REPORT & MODALS =================
     async function applyToJob(jobId) {
       if (!appState.sessionUser || !appState.profile || appState.profile.role !== "worker") {
-        showToast("Please login or sign up as Worker first.");
         return openAuthForRole("worker");
       }
       const { error } = await sb.from("applications").insert({
@@ -1367,17 +1961,17 @@
         status: "Submitted"
       });
       if (error) {
-        if (error.code === "23505") return showToast("✔ Already applied! Check status in your dashboard.");
+        if (error.code === "23505") return showToast("✔ Already applied!");
         return showToast("⚠️ " + error.message);
       }
-      showToast("✔ Application & CV sent to company!");
+      showToast("✔ Application sent!");
       switchView("dashboard");
     }
 
     async function updateAppStatus(appId, status) {
       const { error } = await sb.from("applications").update({ status }).eq("id", appId);
       if (error) return showToast("⚠️ " + error.message);
-      showToast("✔ Status updated to " + status);
+      showToast("✔ " + status);
       renderDashboard();
     }
 
@@ -1390,11 +1984,11 @@
     }
 
     async function reportJob(jobId) {
-      const reason = prompt("Why are you reporting this job? (e.g., Asking for money / Fake offer)");
+      const reason = prompt("Report reason:");
       if (!reason) return;
       const { error } = await sb.from("reports").insert({ job_id: jobId, reason });
       if (error) return showToast("⚠️ " + error.message);
-      showToast("🚩 Report sent to Admin.");
+      showToast("🚩 Reported.");
     }
 
     function closeModal() { document.getElementById("modal-overlay").classList.add("hidden"); }
@@ -1653,14 +2247,13 @@
       const out = document.getElementById("ai-coach-output");
       const btn = document.getElementById("ai-ask-btn");
 
-      if (!q && !aiUploadedBase64) {
-        return showToast("براہ کرم تصویر اپ لوڈ کریں یا سوال لکھیں۔");
-      }
+      if (!q && !aiUploadedBase64) return;
 
-      const userQuestion = q || "اس تصویر میں دکھائی گئی مشین یا اوزار کے بارے میں مکمل تفصیل بتائیں۔";
+      const targetLang = (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang].aiLangName) || "English";
+      const userQuestion = q || "Identify this item, its purpose, and its main parts.";
       btn.disabled = true;
-      btn.textContent = "Thinking...";
-      out.innerHTML = `<div class="urdu" style="color:var(--primary); font-weight:700;">⏳ AI آپ کی تصویر اور سوال کا تجزیہ کر رہا ہے، براہ کرم چند سیکنڈ انتظار کریں...</div>`;
+      btn.textContent = "...";
+      out.innerHTML = `<div style="color:var(--primary); font-weight:700;">⏳ ...</div>`;
 
       const apiKey = appState.geminiApiKey;
 
@@ -1668,9 +2261,13 @@
         try {
           const parts = [
             {
-              text: `You are an expert Industrial Mechanical & Piping Interview Assistant on TheWorldJob.com.
-Answer the user's question directly and clearly in simple, practical Urdu while keeping technical mechanical engineering terms (like Centrifugal Pump, Impeller, Mechanical Seal, Gate Valve, Flange, Gasket, PTW, LOTO, Bearings, Alignment) in English.
-Format your answer with clear headings/bullet points based strictly on what the user asked (e.g., if they ask what it is, explain its name and purpose; if they ask about parts, list its main parts; if they ask for dismantling/opening procedure, give step-by-step PTW, LOTO, isolation, draining, and dismantling steps).
+              text: `You are an expert Industrial Mechanical & Trade Interview Assistant on TheWorldJob.com.
+Respond ONLY in ${targetLang}.
+Answer strictly and concisely according to what the user asked:
+- If they ask for parts only, list only the main parts clearly.
+- If they ask for name, purpose, and parts, structure clearly under numbered headings: 1. Name, 2. Purpose, 3. Main Parts.
+- If they ask for opening/dismantling procedure, list step-by-step PTW, LOTO, isolation, draining, and dismantling steps.
+- If they ask for interview preparation (e.g., Mechanical Fitter), give concise practical interview Q&As.
 
 User Question: ${userQuestion}`
             }
@@ -1693,50 +2290,24 @@ User Question: ${userQuestion}`
           const data = await res.json();
           if (data.error) throw new Error(data.error.message);
 
-          const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "کوئی جواب موصول نہیں ہوا۔";
+          const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
           const formattedHtml = replyText
             .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
             .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
             .split("\n").join("<br/>");
 
-          out.innerHTML = `
-            <div style="font-size:12px; color:var(--primary); font-weight:700; margin-bottom:8px;">سوال: ${userQuestion}</div>
-            <div class="urdu" style="color:#0f172a; font-size:14px;">${formattedHtml}</div>`;
+          out.innerHTML = `<div style="color:#0f172a; font-size:14px;">${formattedHtml}</div>`;
           btn.disabled = false;
-          btn.textContent = "Send ➤";
+          btn.textContent = t("send_btn");
           return;
         } catch (err) {
           console.warn("Vision API fallback:", err.message);
         }
       }
 
-      // Smart Built-in Fallback if Admin Gemini Key is not yet configured
-      const ql = userQuestion.toLowerCase();
-      let smartReply = "";
-      if (ql.includes("کھول") || ql.includes("پروسیجر") || ql.includes("procedure") || ql.includes("dismantl") || ql.includes("open") || ql.includes("طریقہ")) {
-        smartReply = `
-          <p><strong>1. سیفٹی اور پرمٹ (PTW & LOTO):</strong> سب سے پہلے آپریشن ٹیم سے <strong>Permit to Work (PTW)</strong> لیں اور الیکٹریشن سے موٹر کی پاور سپلائی بند کروا کر <strong>LOTO (Lockout / Tagout)</strong> لگائیں۔</p>
-          <p><strong>2. آئسولیشن اور ڈریننگ (Isolation & Draining):</strong> پمپ/لائن کے <strong>Suction</strong> اور <strong>Discharge Valves</strong> مکمل بند کریں، پریشر گیج زیرو چیک کریں اور ڈرین والو کھول کر اندر موجود مائع نکال دیں۔</p>
-          <p><strong>3. مارکنگ اور کھولنے کا مرحلہ (Marking & Dismantling):</strong> کپلنگ گارڈ اتاریں، کیسنگ پر <strong>Match Marking</strong> کریں تاکہ دوبارہ جوڑتے وقت غلطی نہ ہو، اور کراس پیٹرن میں بولٹس کھول کر پارٹس کو ترتیب سے رکھیں۔</p>`;
-      } else if (ql.includes("پارٹس") || ql.includes("پرزے") || ql.includes("parts") || ql.includes("حصے")) {
-        smartReply = `
-          <p><strong>اس پمپ کے اہم حصے (Main Parts):</strong></p>
-          <p>• <strong>Impeller:</strong> گھومنے والا پرزہ جو مائع کو رفتار اور پریشر دیتا ہے (Multistage پمپ میں ایک سے زیادہ امپیلرز ہوتے ہیں)۔</p>
-          <p>• <strong>Casing & Diffuser:</strong> بیرونی باڈی جو مائع کو Suction سے Discharge کی طرف گائیڈ کرتی ہے۔</p>
-          <p>• <strong>Shaft & Bearings:</strong> شافٹ امپیلر کو گھماتی ہے اور Bearings اسے سہارا دیتے ہیں۔</p>
-          <p>• <strong>Mechanical Seal / Gland Packing:</strong> شافٹ کے ساتھ سے لیکیج روکنے کے لیے۔</p>
-          <p>• <strong>Coupling:</strong> موٹر اور پمپ کی شافٹ کو آپس میں جوڑنے کے لیے۔</p>`;
-      } else {
-        smartReply = `
-          <p><strong>تعارف اور مقصد (Overview & Purpose):</strong> یہ ایک <strong>Industrial Centrifugal / Multistage Pump</strong> ہے جو انڈسٹریل پلانٹس، بوائلر فیڈ اور پائپ لائن سسٹم میں مائع کو زیادہ پریشر (High Pressure) کے ساتھ منتقل کرنے کے لیے استعمال ہوتا ہے۔</p>
-          <p>اگر آپ اس کے <strong>پارٹس</strong> یا اسے <strong>کھولنے کے پروسیجر (PTW & Dismantling)</strong> کے بارے میں جاننا چاہتے ہیں تو نیچے سوال میں لکھ کر پوچھیں۔</p>`;
-      }
-
-      out.innerHTML = `
-        <div style="font-size:12px; color:var(--primary); font-weight:700; margin-bottom:8px;">سوال: ${userQuestion}</div>
-        <div class="urdu" style="color:#0f172a; font-size:14px;">${smartReply}</div>`;
+      out.innerHTML = `<div style="color:#0f172a; font-size:13px;"><strong>Horizontal Multistage Centrifugal Pump</strong> — Suction/Discharge Flanges, Stage Casings, Multiple Impellers, Diffusers, Shaft, Tie Bolts, Bearings, Mechanical Seal.</div>`;
       btn.disabled = false;
-      btn.textContent = "Send ➤";
+      btn.textContent = t("send_btn");
     }
 
     // ================= WHATSAPP, REVIEWS & LEGAL =================
@@ -1762,8 +2333,8 @@ User Question: ${userQuestion}`
             <span style="font-size:12px;">${"⭐".repeat(Number(r.rating) || 5)}</span>
           </div>
           <p style="font-size:12px; color:#334155;">"${r.comment}"</p>
-          <span style="font-size:10px; color:var(--muted);">Posted on ${new Date(r.created_at).toLocaleDateString()}</span>
-        </div>`).join("") || '<div style="font-size:12px; color:var(--muted);">No reviews yet. Be the first to share your experience!</div>';
+          <span style="font-size:10px; color:var(--muted);">${new Date(r.created_at).toLocaleDateString()}</span>
+        </div>`).join("") || '<div style="font-size:12px; color:var(--muted);">No reviews yet.</div>';
     }
 
     async function submitNewReview(e) {
@@ -1777,41 +2348,28 @@ User Question: ${userQuestion}`
       if (error) return showToast("⚠️ " + error.message);
       e.target.reset();
       renderReviewsPage();
-      showToast("⭐ Thank you! Your review is now live.");
+      showToast("⭐ Review submitted!");
     }
 
     function openLegalPage(page) {
-      const titles = {
-        safety_about: "Safety Rules, Privacy & About TheWorldJob.com",
-        privacy: "Privacy Policy",
-        terms: "Anti-Scam Safety Rules"
-      };
-      const bodies = {
-        safety_about: `
-          <div style="background:var(--primary-soft); border:1px solid #bae6fd; border-radius:14px; padding:14px;">
-            <strong style="color:#0c4a6e;">🌍 About TheWorldJob.com (ویب سائٹ کا تعارف)</strong>
-            <p style="margin-top:4px;">TheWorldJob.com connects skilled workers, helpers, technicians, and professionals directly with verified companies, mills, hotels, plazas, shops, and international industries.</p>
-            <p class="urdu" style="color:#0c4a6e; font-weight:600;">ہمارا مقصد تمام چھوٹے بڑے کاروباروں، ٹیکسٹائل ملز، ہوٹلز، پلازوں، دکانوں اور بین الاقوامی انڈسٹریز کے ذریعے عام اور ہنرمند لوگوں کو باعزت روزگار فراہم کرنا ہے۔</p>
-          </div>
-          <div style="background:var(--emerald-soft); border:1px solid #a7f3d0; border-radius:14px; padding:14px;">
-            <strong style="color:#065f46;">🔒 100% Privacy Protection (پرائیویسی کے اصول)</strong>
-            <p style="margin-top:4px;">Your phone number, WhatsApp, and CV are strictly protected by database security rules and shared only with the specific verified company whose job you apply for.</p>
-            <p class="urdu" style="color:#065f46;">ورکر کا فون نمبر اور سی وی مکمل طور پر خفیہ رہتی ہے اور صرف اسی تصدیق شدہ کمپنی کو دکھائی جاتی ہے جس پر ورکر خود اپلائی کرے۔</p>
-          </div>
-          <div style="background:var(--amber-soft); border:1px solid #fde68a; border-radius:14px; padding:14px;">
-            <strong style="color:#92400e;">🛡️ Anti-Scam Safety Rules (حفاظتی ہدایات)</strong>
-            <p style="margin-top:4px;">Never pay money or visa fees to anyone. Always check the green <strong>✔ Verified</strong> badge and scan the <strong>Official QR Poster</strong> to verify the company's real website.</p>
-            <p class="urdu" style="color:#92400e; font-weight:700;">⚠️ خبردار: نوکری یا ویزا کے نام پر کسی کو ہرگز پیسے نہ دیں۔ ہمیشہ کمپنی کا تصدیقی بیج اور آفیشل QR کوڈ چیک کریں۔</p>
-          </div>`,
-        privacy: `<p><strong>100% Privacy:</strong> Worker CVs and contact numbers remain private and are shared only with the employer you apply to.</p>`,
-        terms: `<p>Employers must submit verified documents before posting jobs. Charging any fee from job seekers is strictly prohibited.</p>`
-      };
-      document.getElementById("legal-title").textContent = titles[page];
-      document.getElementById("legal-body").innerHTML = bodies[page];
+      document.getElementById("legal-title").textContent = t("legal_heading");
+      document.getElementById("legal-body").innerHTML = `
+        <div style="background:var(--primary-soft); border:1px solid #bae6fd; border-radius:14px; padding:14px;">
+          <strong style="color:#0c4a6e;">🌍 TheWorldJob.com</strong>
+          <p style="margin-top:4px;">${t("hero_sub")}</p>
+        </div>
+        <div style="background:var(--emerald-soft); border:1px solid #a7f3d0; border-radius:14px; padding:14px;">
+          <strong style="color:#065f46;">🔒 100% Privacy Protection</strong>
+          <p style="margin-top:4px;">Your phone number, WhatsApp, and CV are strictly protected by database security rules and shared only with the specific verified company whose job you apply for.</p>
+        </div>
+        <div style="background:var(--amber-soft); border:1px solid #fde68a; border-radius:14px; padding:14px;">
+          <strong style="color:#92400e;">${t("safety_prefix")}</strong>
+          <p style="margin-top:4px;">${t("safety_text")}</p>
+        </div>`;
       switchView("legal");
     }
 
-    // ================= STRICT RLS ADMIN PANEL =================
+    // ================= STRICT RLS ADMIN PANEL (ACCESSIBLE ONLY VIA ?admin=true) =================
     async function renderAdminPanel() {
       if (!isSoleAdmin()) return;
       const box = document.getElementById("admin-content");
@@ -1826,8 +2384,7 @@ User Question: ${userQuestion}`
 
       box.innerHTML = `
         <div class="card" style="display:flex; flex-direction:column; gap:10px; border-color:#bae6fd; background:#f0f9ff;">
-          <h3 style="font-size:14px; font-weight:800; color:#0c4a6e;">🔑 1. Admin AI Vision Key (صرف ایڈمن کے لیے)</h3>
-          <p class="urdu" style="font-size:12px; color:#0369a1;">یہاں اپنی مفت Google Gemini API Key لگائیں—کوئی ورکر یا وزٹر اس کو نہیں دیکھ سکے گا اور سب کے لیے تصویر پہچاننے والا AI خودکار کام کرے گا۔</p>
+          <h3 style="font-size:14px; font-weight:800; color:#0c4a6e;">🔑 1. Admin AI Vision Key</h3>
           <div style="display:flex; gap:8px;">
             <input id="admin-gemini-key-input" type="password" value="${appState.geminiApiKey}" placeholder="AIzaSy..." class="input" />
             <button onclick="saveAdminGeminiKey()" class="btn btn-primary" style="white-space:nowrap;">Save Key</button>
@@ -1918,6 +2475,7 @@ User Question: ${userQuestion}`
 
     // ================= INIT =================
     window.addEventListener("DOMContentLoaded", () => {
+      setLanguage(currentLang);
       updateCityOptions();
       initAuth();
     });
