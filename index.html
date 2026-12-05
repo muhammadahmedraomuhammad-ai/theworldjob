@@ -1329,10 +1329,8 @@
     };
 
     function isSoleAdmin() {
-      const email = (appState.sessionUser && appState.sessionUser.email ? appState.sessionUser.email : "").toLowerCase().trim();
-      return email === "ma6343881@gmail.com";
+      return appState.sessionUser && (appState.sessionUser.email || "").toLowerCase() === ADMIN_EMAIL;
     }
-    
 
     // Escape user-written text before it is placed into HTML (stops script injection)
     function esc(v) {
@@ -1363,7 +1361,8 @@
 
     async function loadUserProfile() {
       if (!appState.sessionUser) { appState.profile = null; return; }
-      const { data } = await sb.from("profiles").select("*").eq("id", appState.sessionUser.id).maybeSingle();
+      const { data, error } = await sb.from("profiles").select("*").eq("id", appState.sessionUser.id).maybeSingle();
+      appState.profileReadError = error ? error.message : null;
       appState.profile = data || null;
     }
 
@@ -1436,7 +1435,7 @@
           const phone = document.getElementById("auth-phone").value.trim();
           const empSubtype = document.getElementById("auth-emp-subtype").value;
 
-          const { data, error } = await sb.auth.signUp({ email, password });
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { role, emp_subtype: empSubtype, name, whatsapp: phone } } });
           if (error) throw error;
           if (!data.user) throw new Error("Sign up failed.");
 
@@ -1497,7 +1496,8 @@
 
         if (verifiedUser && appState.pendingSignupData) {
           appState.pendingSignupData.id = verifiedUser.id;
-          await sb.from("profiles").upsert(appState.pendingSignupData);
+          const { error: pErr } = await sb.from("profiles").upsert(appState.pendingSignupData);
+          if (pErr) { appState.profileSaveError = pErr.message; console.error("profile save failed", pErr); showToast("⚠️ Profile could not be saved: " + pErr.message); }
         }
 
         appState.sessionUser = verifiedUser;
@@ -1633,8 +1633,7 @@
         box.innerHTML = `<strong style="font-size:13px;">${t("guest_title")}</strong><div style="font-size:11px; color:var(--muted);">${t("guest_sub")}</div>`;
       } else {
         const name = appState.profile ? appState.profile.name : appState.sessionUser.email;
-              const role = isSoleAdmin() ? "ADMIN" : (appState.profile && appState.profile.role ? appState.profile.role : "USER");
-        
+        const role = appState.profile ? appState.profile.role : "USER";
         box.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between;">
             <div>
@@ -1642,7 +1641,8 @@
               <div style="font-size:11px; color:var(--primary); font-weight:700; text-transform:uppercase;">${esc(role)}</div>
             </div>
             <button onclick="logoutUser()" class="btn btn-rose" style="padding:5px 10px;">${t("logout_btn")}</button>
-          </div>`;
+          </div>
+          ${isSoleAdmin() ? `<button onclick="toggleDrawer(false); openAdminPanelIfAuthorized()" class="btn btn-dark" style="width:100%; margin-top:8px;">🛡️ Admin Panel</button>` : ""}`;
       }
     }
 
@@ -1896,11 +1896,10 @@
       const box = document.getElementById("view-dashboard");
       if (!appState.sessionUser) return openAuthForRole("worker");
       await loadUserProfile();
+      if (!appState.profile && !isSoleAdmin()) await healProfile();
       const u = appState.profile;
-      if (!u) {
-        box.innerHTML = `<div class="card">Profile not found. Please sign up again.</div>`;
-        return;
-      }
+      if (!u && isSoleAdmin()) { openAdminPanelIfAuthorized(); return; }
+      if (!u) { renderProfileSetup(box); return; }
 
       if (u.role === "worker") {
         const { data: myApps } = await sb
@@ -2707,6 +2706,62 @@
           <div style="font-size:11px; color:var(--muted);">${ex} previous compan${ex === 1 ? "y" : "ies"}</div>
           <button onclick="openWorkerCvModal('${w.id}', false)" class="btn btn-outline">View CV</button></div>`;
       }).join("") || '<div style="font-size:12px; color:var(--muted);">No workers found.</div>';
+    }
+  
+    // ================= PROFILE SELF-REPAIR =================
+    // If an account exists but its profile row is missing, rebuild it from the signup details
+    // (or ask the user once) instead of showing a dead-end message.
+    async function createMyProfile(info) {
+      const su = appState.sessionUser;
+      if (!su) return { error: { message: "Not logged in" } };
+      const m = su.user_metadata || {};
+      const i = info || {};
+      const role = (i.role || m.role) === "company" ? "company" : "worker";
+      const name = i.name || m.name || (su.email || "").split("@")[0];
+      const payload = {
+        id: su.id, email: su.email, role,
+        emp_subtype: i.emp_subtype || m.emp_subtype || "company",
+        name, whatsapp: i.whatsapp || m.whatsapp || "",
+        photo_url: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${role === "worker" ? "0284c7" : "0f172a"}&color=fff`,
+        verified: false
+      };
+      const { error } = await sb.from("profiles").upsert(payload);
+      appState.profileSaveError = error ? error.message : null;
+      if (!error) await loadUserProfile();
+      return { error };
+    }
+    async function healProfile() {
+      const m = (appState.sessionUser && appState.sessionUser.user_metadata) || {};
+      if (m.role && !appState.profileReadError) await createMyProfile(null);
+      return appState.profile;
+    }
+    function renderProfileSetup(box) {
+      const err = appState.profileReadError || appState.profileSaveError;
+      box.innerHTML = `
+        <div class="card" style="max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:10px;">
+          <h3 style="font-size:16px; font-weight:800;">Complete your profile</h3>
+          <div style="font-size:12px; color:var(--muted);">Your login is fine, but your profile was not saved yet. Fill this once to continue.</div>
+          <select id="ps-role" class="select" onchange="document.getElementById('ps-sub').classList.toggle('hidden', this.value !== 'company')">
+            <option value="worker">I am a Worker / Job Seeker</option>
+            <option value="company">I am a Company / HR</option>
+          </select>
+          <select id="ps-sub" class="select hidden"><option value="company">Registered Company</option><option value="hr">HR / Recruitment Team</option></select>
+          <input id="ps-name" class="input" type="text" placeholder="Full name / Company name" />
+          <input id="ps-phone" class="input" type="tel" placeholder="WhatsApp number (+92...)" />
+          ${err ? `<div style="font-size:12px; color:var(--rose); background:#fff1f2; border-radius:10px; padding:8px;">⚠️ ${esc(err)}</div>` : ""}
+          <button onclick="submitProfileSetup()" class="btn btn-primary">Save & Continue</button>
+        </div>`;
+    }
+    async function submitProfileSetup() {
+      const name = document.getElementById("ps-name").value.trim();
+      if (!name) return showToast("⚠️ Please enter your name");
+      const role = document.getElementById("ps-role").value;
+      const { error } = await createMyProfile({
+        role, name, emp_subtype: document.getElementById("ps-sub").value, whatsapp: document.getElementById("ps-phone").value.trim()
+      });
+      if (error) { renderProfileSetup(document.getElementById("view-dashboard")); return showToast("⚠️ " + error.message); }
+      showToast("✔ Profile saved");
+      if (appState.profile && appState.profile.role === "worker") openWorkerWizard(); else renderDashboard();
     }
   </script>
 </body>
