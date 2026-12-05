@@ -436,6 +436,10 @@
           <strong data-i18n="otp_sent_title">6-Digit OTP Sent to Email:</strong>
           <div id="otp-target-email" style="font-weight:800; margin-top:2px;"></div>
         </div>
+        <div style="font-size:12px; color:var(--muted); background:#f8fafc; border-radius:10px; padding:8px 10px;">
+          📧 If the email has a <strong>confirmation link</strong> instead of a code, just click that link. You will come back here already logged in.
+          <button type="button" onclick="resetAuthForms(); setAuthMode('login')" class="btn btn-soft" style="width:100%; margin-top:6px;">I confirmed my email — Log in</button>
+        </div>
         <label class="label" data-i18n="enter_otp_label">Enter 6-Digit OTP Code *</label>
         <div class="otp-grid" id="signup-otp-inputs">
           <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="handleOtpInput(this, 0, 'signup-otp-inputs')" onkeydown="handleOtpKey(event, 0, 'signup-otp-inputs')" />
@@ -1351,6 +1355,16 @@
       if (data && data.session) {
         appState.sessionUser = data.session.user;
         await loadUserProfile();
+        // Returned from the "confirm your email" link: make sure the profile exists, then open it
+        const fromLink = /(access_token|type=signup|type=magiclink)/.test(window.location.hash || "");
+        if (!appState.profile && !isSoleAdmin()) await healProfile();
+        if (fromLink) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          showToast("✔ Email confirmed!");
+          if (appState.profile && appState.profile.role === "worker") openWorkerWizard();
+          else if (appState.profile || isSoleAdmin()) switchView("dashboard");
+          else switchView("dashboard");
+        }
       }
       try { localStorage.removeItem("twj_admin_gemini_key"); } catch (e) {}
       await fetchApprovedJobs();
