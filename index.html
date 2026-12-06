@@ -737,6 +737,7 @@
         <div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:6px;">Work periods found in your CV</h3><div id="cv-exp"></div></div>
         <div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:8px;">What to improve</h3><div id="cv-finds"></div></div>
         <div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:4px;">Live jobs that match you</h3><div id="cv-jobs"></div></div>
+        <div class="card" id="cv-fill-card"></div>
       </div>
     </div>
 
@@ -2934,7 +2935,8 @@ btn.textContent = t("send_btn");
       const P = ai ? {
         name: ai.name || base.name, role: ai.role || base.role, years: +ai.years > 0 ? +ai.years : base.years,
         skills: [...new Set([...(ai.skills || []).map(x => String(x).toLowerCase()).slice(0, 30), ...base.skills])],
-        roles: (ai.roles || []).slice(0, 3), sec: ai.sections || null, ready: ai.readiness || null, findings: ai.findings || null
+        roles: (ai.roles || []).slice(0, 3), summary: String(ai.summary || "").slice(0, 400), education: String(ai.education || "").slice(0, 200),
+        exps: Array.isArray(ai.experiences) ? ai.experiences.slice(0, 15) : [], certs: Array.isArray(ai.certificates) ? ai.certificates.slice(0, 10) : [], sec: ai.sections || null, ready: ai.readiness || null, findings: ai.findings || null
       } : { ...base, sec: null, ready: null };
       cvRenderResult(P, text, country, mode);
     }
@@ -3005,6 +3007,7 @@ btn.textContent = t("send_btn");
           <button onclick="openJobDetailModal('${x.j.id}')" class="btn btn-outline" style="padding:4px 10px; margin-top:6px; font-size:12px;">View</button></div></div>`).join("")
         : "<p style='font-size:13px; color:var(--muted);'>" + (allJobs.length ? "We checked " + allJobs.length + " live job" + (allJobs.length === 1 ? "" : "s") + " and none fit this CV yet. New jobs appear here as employers post them." : "There are no live jobs on the site right now, or they have not loaded yet. Open the Home page once, then try again.") + "</p>";
       cvRenderExp(text, P);
+      cvRenderFillCard(P);
       document.getElementById("cv-out").scrollIntoView({ behavior: "smooth" });
     }
   
@@ -3023,6 +3026,34 @@ btn.textContent = t("send_btn");
         if (n) return '<div style="display:flex; gap:8px; margin:3px 0;"><span style="color:var(--primary); font-weight:700;">' + n[1] + '.</span><span>' + bold(n[2]) + "</span></div>";
         return '<div style="margin:3px 0;">' + bold(l) + "</div>";
       }).join("");
+    }
+  
+    // ---- Save the CV result into the worker profile (opens the profile form pre-filled; nothing is saved until the worker presses Save)
+    function cvRenderFillCard(P) {
+      window.cvProfileData = { trade: P.role || "", bio: P.summary || "", education: P.education || "", experiences: P.exps || [], certificates: P.certs || [] };
+      const box = document.getElementById("cv-fill-card"), isWorker = appState.profile && appState.profile.role === "worker";
+      const n = window.cvProfileData.experiences.length, c = window.cvProfileData.certificates.length;
+      box.innerHTML = `<h3 style="font-size:15px; font-weight:800; margin-bottom:6px;">Save this CV to my profile</h3>`
+        + (isWorker
+          ? `<p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Your profile form will open already filled with: trade <b>${esc(P.role)}</b>${P.summary ? ", introduction" : ""}${P.education ? ", education" : ""}${n ? ", " + n + " job" + (n === 1 ? "" : "s") : ""}${c ? ", " + c + " certificate" + (c === 1 ? "" : "s") : ""}. Check everything and press Save. Nothing is saved until you do.</p>
+             <button onclick="fillProfileFromCv()" class="btn btn-primary" style="width:100%;">Fill my profile from this CV</button>`
+          : `<p style="font-size:12px; color:var(--muted);">Log in as a worker to save these details to your profile.</p>`);
+    }
+    function fillProfileFromCv() {
+      const d = window.cvProfileData, u = appState.profile;
+      if (!d || !u || u.role !== "worker") return showToast("Please log in as a worker first");
+      openWorkerWizard();
+      const setIfEmpty = (id, v) => { const el = document.getElementById(id); if (v && !el.value.trim()) el.value = String(v).slice(0, 400); };
+      setIfEmpty("w-trade", d.trade); setIfEmpty("w-bio", d.bio); setIfEmpty("w-education", d.education);
+      const have = Array.isArray(u.experiences) ? u.experiences.filter(x => x && (x.company || x.role)) : [];
+      const known = new Set(have.map(x => String(x.company || "").toLowerCase().trim()));
+      const fresh = (d.experiences || []).filter(x => x && (x.company || x.role) && !known.has(String(x.company || "").toLowerCase().trim()))
+        .map(x => ({ company: String(x.company || "").slice(0, 80), role: String(x.role || "").slice(0, 80), location: String(x.location || "").slice(0, 60), duration: String(x.duration || "").slice(0, 40) }));
+      if (fresh.length) { document.getElementById("experience-list").innerHTML = ""; [...have, ...fresh].forEach(x => addExperienceRow(x)); }
+      const haveC = Array.isArray(u.certificates) ? u.certificates.filter(Boolean) : [];
+      const freshC = (d.certificates || []).map(x => String(x).slice(0, 120)).filter(x => x && !haveC.includes(x));
+      if (freshC.length) { document.getElementById("certificate-list").innerHTML = ""; [...haveC, ...freshC].forEach(x => addCertificateRow(x)); }
+      showToast("Check the details, then press Save");
     }
   </script>
 </body>
