@@ -3007,7 +3007,7 @@ btn.textContent = t("send_btn");
           <button onclick="openJobDetailModal('${x.j.id}')" class="btn btn-outline" style="padding:4px 10px; margin-top:6px; font-size:12px;">View</button></div></div>`).join("")
         : "<p style='font-size:13px; color:var(--muted);'>" + (allJobs.length ? "We checked " + allJobs.length + " live job" + (allJobs.length === 1 ? "" : "s") + " and none fit this CV yet. New jobs appear here as employers post them." : "There are no live jobs on the site right now, or they have not loaded yet. Open the Home page once, then try again.") + "</p>";
       cvRenderExp(text, P);
-      cvRenderFillCard(P);
+      cvRenderFillCard(P, text);
       document.getElementById("cv-out").scrollIntoView({ behavior: "smooth" });
     }
   
@@ -3029,8 +3029,12 @@ btn.textContent = t("send_btn");
     }
   
     // ---- Save the CV result into the worker profile (opens the profile form pre-filled; nothing is saved until the worker presses Save)
-    function cvRenderFillCard(P) {
-      window.cvProfileData = { trade: P.role || "", bio: P.summary || "", education: P.education || "", experiences: P.exps || [], certificates: P.certs || [] };
+    function cvGuessLocation(text) {
+      const m = String(text).match(/\b([A-Z][a-z]+(?: [A-Z][a-z]+)?),\s*(Pakistan|Saudi Arabia|UAE|United Arab Emirates|Qatar|Kuwait|Oman|Bahrain|Iraq|India|Bangladesh)\b/);
+      return m ? m[1] + ", " + m[2] : "";
+    }
+    function cvRenderFillCard(P, text) {
+      window.cvProfileData = { location: cvGuessLocation(text || ""), trade: P.role || "", bio: P.summary || "", education: P.education || "", experiences: P.exps || [], certificates: P.certs || [] };
       const box = document.getElementById("cv-fill-card"), isWorker = appState.profile && appState.profile.role === "worker";
       const n = window.cvProfileData.experiences.length, c = window.cvProfileData.certificates.length;
       box.innerHTML = `<h3 style="font-size:15px; font-weight:800; margin-bottom:6px;">Save this CV to my profile</h3>`
@@ -3044,7 +3048,7 @@ btn.textContent = t("send_btn");
       if (!d || !u || u.role !== "worker") return showToast("Please log in as a worker first");
       openWorkerWizard();
       const setIfEmpty = (id, v) => { const el = document.getElementById(id); if (v && !el.value.trim()) el.value = String(v).slice(0, 400); };
-      setIfEmpty("w-trade", d.trade); setIfEmpty("w-bio", d.bio); setIfEmpty("w-education", d.education);
+      setIfEmpty("w-trade", d.trade); setIfEmpty("w-location", d.location); setIfEmpty("w-bio", d.bio); setIfEmpty("w-education", d.education);
       const have = Array.isArray(u.experiences) ? u.experiences.filter(x => x && (x.company || x.role)) : [];
       const known = new Set(have.map(x => String(x.company || "").toLowerCase().trim()));
       const fresh = (d.experiences || []).filter(x => x && (x.company || x.role) && !known.has(String(x.company || "").toLowerCase().trim()))
