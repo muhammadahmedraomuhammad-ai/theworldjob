@@ -2901,7 +2901,7 @@ btn.textContent = t("send_btn");
           if (/^[A-Za-z][A-Za-z .'-]{2,38}$/.test(p) && p.split(/\s+/).length >= 2 && p.split(/\s+/).length <= 4 && !SECTION.test(p) && !/fitter|welder|technician|operator|engineer|electrician|mechanic|supervisor/i.test(p)) { name = p.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); break; }
         }
       }
-      const roleLine = lines.slice(0, 12).find(l => l.length <= 70 && !SECTION.test(l) && !/\d{1,2}\/\d{2,4}/.test(l) && /fitter|welder|technician|operator|engineer|electrician|mechanic|supervisor/i.test(l));
+      const roleLine = lines.slice(0, 12).find(l => l.length <= 70 && l.split(/\s+/).length <= 9 && !/[,.;:]/.test(l) && !SECTION.test(l) && !/\d{1,2}\/\d{2,4}/.test(l) && /\b(fitter|welder|technician|operator|engineer|electrician|mechanic|supervisor)\b/i.test(l));
       let role = roleLine ? roleLine.replace(/\s*[|—–].*$/, "") : "";
       if (!role) { const rm = raw.match(/\b((?:[A-Z][A-Za-z]+ ){0,3}(?:Fitter|Technician|Welder|Electrician|Mechanic|Operator|Supervisor|Engineer))\b/); if (rm) role = rm[1]; }
       if (!role) { let b = 0; role = "Technician"; CV_ROLES.forEach(r => { const n = r[1].filter(k => low.includes(k)).length; if (n > b) { b = n; role = r[0]; } }); }
@@ -2915,6 +2915,7 @@ btn.textContent = t("send_btn");
       const wantAi = document.getElementById("cv-ai-ok").checked;
       const country = document.getElementById("cv-country").value;
       const btn = document.getElementById("cv-run-btn"); btn.disabled = true; btn.textContent = "Analysing...";
+      if (!appState.jobs || !appState.jobs.length) { try { await fetchApprovedJobs(); } catch (e) { } }
       let ai = null, mode = "Quick check (done on your phone, nothing sent)";
       if (wantAi && appState.sessionUser) {
         try {
@@ -2972,7 +2973,9 @@ btn.textContent = t("send_btn");
       if (P.findings && P.findings.length) f = P.findings.slice(0, 4).map(x => ({ t: String(x.title || ""), q: (x.quote && text.includes(String(x.quote).trim())) ? String(x.quote).trim() : "", tip: String(x.tip || "") }));
       else {
         if (readyN < 2) f.push({ t: "Add trade test, passport/CNIC validity and joining date", q: "", tip: "Employers abroad shortlist workers who show they are ready to travel." });
-        const weak = bullets.find(l => !/\d/.test(l));
+        const ACT_START = /^(?:[-•*●▪]\s*)?(overhauled|overhauling|performed|handled|handling|executed|executing|assisted|assisting|carried|replaced|inspected|installed|aligned|assembled|assembling|fabricated|maintained|repaired|dismantled|renewed|engaged|conducted|supervised|operated|prepared|checked|fitted|removed|opened|cleaned)\b/i;
+        const ACT_ANY = /\b(overhauled|performed|handled|executed|carried out|replaced|inspected|installed|aligned|assembled|fabricated|dismantled|renewed)\b/i;
+        const weak = bullets.find(l => !/\d/.test(l) && ACT_START.test(l)) || bullets.find(l => !/\d/.test(l) && ACT_ANY.test(l));
         if (weak) f.push({ t: "Add numbers to your duties", q: weak.replace(/^[-•*]\s*/, ""), tip: "Say how many, what size and what result, e.g. “Overhauled 12 pumps with zero leaks”." });
         if (P.skills.length < 6) f.push({ t: "List more tools and equipment", q: "", tip: "Group them by type, e.g. “Pumps and seals: centrifugal pump, mechanical seal, bearing”." });
         if (secN < 5) f.push({ t: "Some standard sections are missing", q: "", tip: "Add summary, experience, education, skills and contact details." });
@@ -2985,7 +2988,8 @@ btn.textContent = t("send_btn");
       const toks = x => (String(x).toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !STOP.has(w));
       const freq = {}; toks(text).forEach(w => freq[w] = (freq[w] || 0) + 1);
       const cvTok = new Set([...toks(P.role + " " + P.skills.join(" ") + " " + (P.roles || []).join(" ")), ...Object.keys(freq).sort((a, b) => freq[b] - freq[a]).slice(0, 40)]);
-      const jm = (appState.jobs || []).map(j => {
+      const allJobs = appState.jobs || [];
+      const jm = allJobs.map(j => {
         const jt = ((j.title || "") + " " + (j.sector || "") + " " + (j.description || "") + " " + (j.certs || "")).toLowerCase();
         const skillHit = P.skills.filter(k => jt.includes(k));
         const hitTitle = [...new Set(toks((j.title || "") + " " + (j.sector || "")))].filter(w => cvTok.has(w));
@@ -3002,7 +3006,7 @@ btn.textContent = t("send_btn");
           <div style="font-size:12px; color:var(--muted);">${x.hit.length ? "Matches: " + esc(x.hit.slice(0, 4).join(", ")) : x.rm ? "Matches your role" : "Partial match"}</div></div>
         <div style="text-align:center; flex:none;"><div style="width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; background:${x.p >= 60 ? "var(--emerald)" : "#d97706"};">${x.p}%</div>
           <button onclick="openJobDetailModal('${x.j.id}')" class="btn btn-outline" style="padding:4px 10px; margin-top:6px; font-size:12px;">View</button></div></div>`).join("")
-        : "<p style='font-size:13px; color:var(--muted);'>No live jobs match this CV yet. New jobs appear here as employers post them.</p>";
+        : "<p style='font-size:13px; color:var(--muted);'>" + (allJobs.length ? "We checked " + allJobs.length + " live job" + (allJobs.length === 1 ? "" : "s") + " and none fit this CV yet. New jobs appear here as employers post them." : "There are no live jobs on the site right now, or they have not loaded yet. Open the Home page once, then try again.") + "</p>";
       cvRenderExp(text, P);
       document.getElementById("cv-out").scrollIntoView({ behavior: "smooth" });
     }
