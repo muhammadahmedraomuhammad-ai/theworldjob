@@ -712,7 +712,7 @@
     </div>
 
     <!-- 10. STRICT RLS ADMIN CONTROL CENTER (SOLE ADMIN: ma6343881@gmail.com — ACCESSIBLE ONLY VIA ?admin=true) -->
-    <div id="view-cv" class="hidden card" style="max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:12px;">
+    <div id="view-cv" class="hidden card" style="overflow-wrap:anywhere; max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:12px;">
       <div style="display:flex; align-items:center; justify-content:space-between;">
         <h2 style="font-size:17px; font-weight:800;">📄 CV Check &amp; Job Match</h2>
         <button onclick="switchView('home')" class="btn btn-soft" style="padding:5px 10px;">✕ Back</button>
@@ -734,6 +734,7 @@
             <div id="cv-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div><div id="cv-mode" style="font-size:11px; color:var(--muted); margin-top:6px;"></div></div>
         </div>
         <div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:6px;">Score breakdown</h3><div id="cv-bars"></div></div>
+        <div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:6px;">Work periods found in your CV</h3><div id="cv-exp"></div></div>
         <div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:8px;">What to improve</h3><div id="cv-finds"></div></div>
         <div class="card"><h3 style="font-size:15px; font-weight:800; margin-bottom:4px;">Live jobs that match you</h3><div id="cv-jobs"></div></div>
       </div>
@@ -2843,7 +2844,17 @@ btn.textContent = t("send_btn");
           window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
           const pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
           let txt = "";
-          for (let i = 1; i <= Math.min(pdf.numPages, 6); i++) { const c = await (await pdf.getPage(i)).getTextContent(); txt += c.items.map(x => x.str).join(" ") + "\n"; }
+          for (let i = 1; i <= Math.min(pdf.numPages, 6); i++) {
+            const c = await (await pdf.getPage(i)).getTextContent();
+            let lastY = null, line = "";
+            c.items.forEach(it => {
+              const y = Math.round(it.transform[5]);
+              if (lastY !== null && Math.abs(y - lastY) > 3) { txt += line.trim() + "\n"; line = ""; }
+              line += it.str + (it.hasEOL ? "\n" : " "); lastY = y;
+            });
+            txt += line.trim() + "\n";
+          }
+          txt = txt.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
           if (txt.trim().length < 40) { lbl.textContent = ""; return showToast("⚠️ This PDF has no readable text. Upload a photo of the CV or paste the text."); }
           document.getElementById("cv-text").value = txt.trim();
         } else {
@@ -2852,13 +2863,40 @@ btn.textContent = t("send_btn");
       } catch (err) { lbl.textContent = ""; showToast("⚠️ Could not read the file. Please paste your CV text instead."); }
     }
 
+    function cvRanges(text) {
+      const now = new Date(), cur = now.getFullYear() * 12 + now.getMonth() + 1, seen = new Set(), out = []; let m;
+      const re = /(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})\s*[–—-]\s*(?:(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})|present|current|till date|now)/gi;
+      while ((m = re.exec(text))) {
+        if (seen.has(m[0])) continue; seen.add(m[0]);
+        const a = +m[2] * 12 + +m[1], b = m[3] ? +m[4] * 12 + +m[3] : cur;
+        if (+m[1] >= 1 && +m[1] <= 12 && b >= a && b - a < 480) out.push({ a, b, months: b - a || 1 });
+      }
+      const sorted = out.map(r => ({ ...r })).sort((x, y) => x.a - y.a); let total = 0, end = -1;
+      sorted.forEach(r => { const st = Math.max(r.a, end); if (r.b > st) total += r.b - st; end = Math.max(end, r.b); });
+      out.forEach((r, i) => { r.overlap = out.some((o, j) => j !== i && o.a < r.b && r.a < o.b); });
+      return { list: out, total: Math.max(total, out.length ? 1 : 0) };
+    }
+    function cvYears(text) {
+      const ym = text.match(/(\d{1,2})\+?\s*(?:years|yrs|year)/i); if (ym) return +ym[1];
+      const t = cvRanges(text).total; return t ? Math.round(t / 12 * 10) / 10 : 0;
+    }
+    function cvRenderExp(text, P) {
+      const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], lab = i => M[(i - 1) % 12] + " " + Math.floor((i - 1) / 12);
+      const r = cvRanges(text), stated = /(\d{1,2})\+?\s*(?:years|yrs|year)/i.test(text);
+      const box = document.getElementById("cv-exp");
+      if (!r.list.length) { box.innerHTML = "<p style='font-size:13px; color:var(--muted);'>No job dates like <b>05/2023 – 08/2024</b> were found in your CV. Write each job with its start and end month so employers (and this tool) can see your experience.</p>"; return; }
+      box.innerHTML = r.list.map((x, i) => `<div style="display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:6px 0; border-top:${i ? "1px solid var(--border)" : "0"};"><span><b>Job ${i + 1}</b> &nbsp;${lab(x.a)} – ${lab(x.b)}${x.overlap ? " <span style='color:#d97706;'>(overlaps, counted once)</span>" : ""}</span><span style="color:var(--muted); flex:none;">${x.months} mo</span></div>`).join("")
+        + `<div style="margin-top:8px; padding-top:8px; border-top:2px solid var(--border); font-size:13px; font-weight:800;">Counted total: ${r.total} months (≈ ${Math.round(r.total / 12 * 10) / 10} yrs)</div>`
+        + `<p style="font-size:11px; color:var(--muted); margin-top:6px;">${stated ? "Your CV also states a number of years; that stated number was used for matching. " : ""}Dates written in other styles (for example “Feb 2026 – Mar 2028”) are not counted, so your real experience may be higher.</p>`;
+    }
     function cvLocalExtract(raw) {
       const low = raw.toLowerCase(), lines = raw.split(/\n/).map(x => x.trim()).filter(Boolean);
-      const ym = low.match(/(\d{1,2})\+?\s*(?:years|yrs|year)/);
-      const roleLine = lines.slice(0, 4).find(l => /fitter|welder|technician|operator|engineer|electrician|mechanic|supervisor/i.test(l));
-      let role = roleLine || "Technician";
-      if (!roleLine) { let b = 0; CV_ROLES.forEach(r => { const n = r[1].filter(k => low.includes(k)).length; if (n > b) { b = n; role = r[0]; } }); }
-      return { name: /^[A-Za-z .'-]{3,40}$/.test(lines[0] || "") ? lines[0] : "Your CV", role, years: ym ? +ym[1] : 0, skills: CV_SKILLS.filter(k => low.includes(k)), findings: null, roles: [] };
+      const first = (lines[0] || "").split(/\s[—–|]\s|\s-\s|,|\bresume\b|\bcv\b/i)[0].trim();
+      const name = (/^[A-Za-z][A-Za-z .'-]{2,38}$/.test(first) && first.split(/\s+/).length >= 2) ? first.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : "Your CV";
+      const roleLine = lines.slice(0, 6).find(l => l.length <= 70 && /fitter|welder|technician|operator|engineer|electrician|mechanic|supervisor/i.test(l));
+      let role = roleLine ? roleLine.replace(/\s*[|—–].*$/, "") : "";
+      if (!role) { let b = 0; role = "Technician"; CV_ROLES.forEach(r => { const n = r[1].filter(k => low.includes(k)).length; if (n > b) { b = n; role = r[0]; } }); }
+      return { name, role: String(role).slice(0, 60), years: cvYears(raw), skills: CV_SKILLS.filter(k => low.includes(k)), findings: null, roles: [] };
     }
 
     async function runCvCheck() {
@@ -2881,7 +2919,7 @@ btn.textContent = t("send_btn");
       const text = raw || (ai && ai.text) || "";
       const base = cvLocalExtract(text);
       const P = ai ? {
-        name: ai.name || base.name, role: ai.role || base.role, years: Number.isFinite(+ai.years) ? +ai.years : base.years,
+        name: ai.name || base.name, role: ai.role || base.role, years: +ai.years > 0 ? +ai.years : base.years,
         skills: [...new Set([...(ai.skills || []).map(x => String(x).toLowerCase()).slice(0, 30), ...base.skills])],
         roles: (ai.roles || []).slice(0, 3), sec: ai.sections || null, ready: ai.readiness || null, findings: ai.findings || null
       } : { ...base, sec: null, ready: null };
@@ -2893,7 +2931,9 @@ btn.textContent = t("send_btn");
       const hasPhone = /\+?\d[\d\s-]{8,}/.test(text), hasMail = /\S+@\S+\.\S+/.test(text);
       const sec = P.sec || { summary: /summary|objective|profile/i.test(text), experience: /experience/i.test(text), education: /education|diploma|degree/i.test(text), skills: /skills/i.test(text), contact: hasPhone || hasMail };
       const secN = ["summary", "experience", "education", "skills", "contact"].filter(k => sec[k]).length;
-      const bullets = lines.filter(l => /^[-•*]/.test(l)), numd = bullets.filter(l => /\d/.test(l));
+      let bullets = lines.filter(l => /^[-•*●▪]/.test(l));
+      if (bullets.length < 3) bullets = text.split(/\n|(?<=[.;])\s+/).map(x => x.trim()).filter(x => x.split(/\s+/).length >= 7 && x.length <= 300 && !/^(page|resume)\b/i.test(x));
+      const numd = bullets.filter(l => /\d/.test(l));
       const rd = P.ready || { tradeTest: /trade test|license|licence/i.test(text), passport: /passport|cnic/i.test(text), availability: /available|ready to join/i.test(text) };
       const readyN = [rd.tradeTest, rd.passport, rd.availability].filter(Boolean).length;
       const m = [
@@ -2908,7 +2948,7 @@ btn.textContent = t("send_btn");
       document.getElementById("cv-arc").style.strokeDashoffset = 264 - 264 * total / 100;
       document.getElementById("cv-name").textContent = P.name; document.getElementById("cv-role").textContent = P.role;
       document.getElementById("cv-mode").textContent = mode;
-      document.getElementById("cv-chips").innerHTML = [P.years ? P.years + " yrs experience" : "Experience not stated", P.skills.length + " skills", country].map(x => `<span class="badge badge-sky">${esc(x)}</span>`).join("");
+      document.getElementById("cv-chips").innerHTML = [P.years ? (P.years % 1 ? "≈ " : "") + P.years + " yrs experience" : "Experience not stated", P.skills.length + " skills", country].map(x => `<span class="badge badge-sky">${esc(x)}</span>`).join("");
       document.getElementById("cv-bars").innerHTML = m.map(x => `<div style="margin:10px 0;"><div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;"><span>${x[0]}</span><span>${x[1]}%</span></div>
         <div style="height:8px; background:var(--border); border-radius:9px; overflow:hidden; margin-top:4px;"><i style="display:block; height:100%; width:${x[1]}%; background:${x[1] < 50 ? "var(--rose)" : x[1] < 75 ? "#d97706" : "var(--emerald)"};"></i></div>
         <small style="color:var(--muted); font-size:12px;">${esc(x[2])}</small></div>`).join("");
@@ -2916,7 +2956,7 @@ btn.textContent = t("send_btn");
       let f = [];
       if (P.findings && P.findings.length) f = P.findings.slice(0, 4).map(x => ({ t: String(x.title || ""), q: (x.quote && text.includes(String(x.quote).trim())) ? String(x.quote).trim() : "", tip: String(x.tip || "") }));
       else {
-        if (readyN < 2) f.push({ t: "Add trade test, passport/CNIC validity and joining date", q: lines[1] || lines[0] || "", tip: "Employers abroad shortlist workers who show they are ready to travel." });
+        if (readyN < 2) f.push({ t: "Add trade test, passport/CNIC validity and joining date", q: "", tip: "Employers abroad shortlist workers who show they are ready to travel." });
         const weak = bullets.find(l => !/\d/.test(l));
         if (weak) f.push({ t: "Add numbers to your duties", q: weak.replace(/^[-•*]\s*/, ""), tip: "Say how many, what size and what result, e.g. “Overhauled 12 pumps with zero leaks”." });
         if (P.skills.length < 6) f.push({ t: "List more tools and equipment", q: "", tip: "Group them by type, e.g. “Pumps and seals: centrifugal pump, mechanical seal, bearing”." });
@@ -2926,14 +2966,21 @@ btn.textContent = t("send_btn");
         <strong>${esc(x.t)}</strong>${x.q ? `<div style="color:var(--muted); font-style:italic; margin:4px 0;">“${esc(x.q.slice(0, 140))}”</div>` : ""}<div style="color:var(--emerald); font-weight:600;">${esc(x.tip)}</div></div>`).join("") : "<p style='font-size:13px;'>No major problems found. Good CV.</p>";
       // job matching against the REAL approved jobs
       const yrs = P.years || 0, roleWords = (P.role + " " + (P.roles || []).join(" ")).toLowerCase().split(/\W+/).filter(w => w.length > 3);
+      const STOP = new Set(["with","from","that","this","have","your","work","working","worked","experience","including","company","plant","years","year","been","into","also","under","using","performed","handled","carried","assisted","during","well","each","more","than","their","they","them","will","were","which","where","when","good","high","strict","page","resume","limited","services"]);
+      const toks = x => (String(x).toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !STOP.has(w));
+      const freq = {}; toks(text).forEach(w => freq[w] = (freq[w] || 0) + 1);
+      const cvTok = new Set([...toks(P.role + " " + P.skills.join(" ") + " " + (P.roles || []).join(" ")), ...Object.keys(freq).sort((a, b) => freq[b] - freq[a]).slice(0, 40)]);
       const jm = (appState.jobs || []).map(j => {
         const jt = ((j.title || "") + " " + (j.sector || "") + " " + (j.description || "") + " " + (j.certs || "")).toLowerCase();
-        const hit = P.skills.filter(k => jt.includes(k));
+        const skillHit = P.skills.filter(k => jt.includes(k));
+        const hitTitle = [...new Set(toks((j.title || "") + " " + (j.sector || "")))].filter(w => cvTok.has(w));
+        const hitDesc = [...new Set(toks((j.description || "") + " " + (j.certs || "")))].filter(w => cvTok.has(w));
         const rm = roleWords.some(w => (j.title || "").toLowerCase().includes(w));
         const need = parseInt(((j.exp || "").match(/\d+/) || [0])[0], 10) || 0;
-        const p = Math.min(99, Math.round(45 * Math.min(1, hit.length / 3) + (rm ? 25 : 0) + (j.country === country ? 15 : 0) + (need === 0 ? 8 : yrs >= need ? 15 : Math.max(0, 15 - (need - yrs) * 4))));
+        const p = Math.min(99, Math.round(30 * Math.min(1, skillHit.length / 3) + 20 * Math.min(1, (hitTitle.length * 2 + hitDesc.length) / 5) + (rm ? 15 : 0) + (j.country === country ? 15 : 0) + (need === 0 ? 8 : yrs >= need ? 15 : Math.max(0, 15 - (need - yrs) * 4))));
+        const hit = [...new Set([...skillHit, ...hitTitle, ...hitDesc])];
         return { j, hit, p, rm, need };
-      }).filter(x => (x.hit.length || x.rm) && x.p >= 25).sort((a, b) => b.p - a.p).slice(0, 8);
+      }).filter(x => (x.hit.length >= 2 || x.rm) && x.p >= 25).sort((a, b) => b.p - a.p).slice(0, 8);
       document.getElementById("cv-jobs").innerHTML = jm.length ? jm.map(x => `<div style="display:flex; gap:10px; align-items:center; justify-content:space-between; border-top:1px solid var(--border); padding:12px 0;">
         <div style="min-width:0;"><div style="font-weight:800; font-size:14px;">${esc(x.j.title)}</div>
           <div style="font-size:12px; color:var(--muted);">${esc((x.j.profiles && x.j.profiles.name) || "Verified Employer")} • ${esc(x.j.city)}, ${esc(x.j.country)}${x.need ? " • needs " + x.need + "+ yrs" : ""}</div>
@@ -2941,6 +2988,7 @@ btn.textContent = t("send_btn");
         <div style="text-align:center; flex:none;"><div style="width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; background:${x.p >= 60 ? "var(--emerald)" : "#d97706"};">${x.p}%</div>
           <button onclick="openJobDetailModal('${x.j.id}')" class="btn btn-outline" style="padding:4px 10px; margin-top:6px; font-size:12px;">View</button></div></div>`).join("")
         : "<p style='font-size:13px; color:var(--muted);'>No live jobs match this CV yet. New jobs appear here as employers post them.</p>";
+      cvRenderExp(text, P);
       document.getElementById("cv-out").scrollIntoView({ behavior: "smooth" });
     }
   </script>
