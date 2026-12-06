@@ -2504,10 +2504,7 @@
           if (error) throw error;
           if (data && data.error) throw new Error(data.error);
           const replyText = (data && data.text) || "";
-          const formattedHtml = replyText
-            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-            .split("\n").join("<br/>");
+          const formattedHtml = renderAiMarkdown(replyText);
 
           out.innerHTML = `<div style="color:#0f172a; font-size:14px;">${formattedHtml}</div>`;
           btn.disabled = false;
@@ -3009,6 +3006,23 @@ btn.textContent = t("send_btn");
         : "<p style='font-size:13px; color:var(--muted);'>" + (allJobs.length ? "We checked " + allJobs.length + " live job" + (allJobs.length === 1 ? "" : "s") + " and none fit this CV yet. New jobs appear here as employers post them." : "There are no live jobs on the site right now, or they have not loaded yet. Open the Home page once, then try again.") + "</p>";
       cvRenderExp(text, P);
       document.getElementById("cv-out").scrollIntoView({ behavior: "smooth" });
+    }
+  
+    // Turns the AI's markdown-style reply into clean, safe HTML (text is escaped first)
+    function renderAiMarkdown(txt) {
+      const bold = x => x.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      return String(txt || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").split("\n").map(raw => {
+        const l = raw.trim();
+        if (!l) return "";
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(l)) return '<hr style="border:0; border-top:1px solid var(--border); margin:10px 0;">';
+        const h = l.match(/^#{1,4}\s+(.*)$/);
+        if (h) return '<div style="font-weight:800; font-size:15px; color:var(--primary); margin:10px 0 4px;">' + bold(h[1]) + "</div>";
+        const b = l.match(/^[*\-•]\s+(.*)$/);
+        if (b) return '<div style="display:flex; gap:8px; margin:3px 0;"><span style="color:var(--primary);">•</span><span>' + bold(b[1]) + "</span></div>";
+        const n = l.match(/^(\d+)[.)]\s+(.*)$/);
+        if (n) return '<div style="display:flex; gap:8px; margin:3px 0;"><span style="color:var(--primary); font-weight:700;">' + n[1] + '.</span><span>' + bold(n[2]) + "</span></div>";
+        return '<div style="margin:3px 0;">' + bold(l) + "</div>";
+      }).join("");
     }
   </script>
 </body>
