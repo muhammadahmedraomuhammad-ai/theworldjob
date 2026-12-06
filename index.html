@@ -2865,7 +2865,7 @@ btn.textContent = t("send_btn");
 
     function cvRanges(text) {
       const now = new Date(), cur = now.getFullYear() * 12 + now.getMonth() + 1, seen = new Set(), out = []; let m;
-      const re = /(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})\s*[–—-]\s*(?:(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})|present|current|till date|now)/gi;
+      const re = /(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})\s*(?:[–—-]|·|\bto\b|\buntil\b)\s*(?:(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})|present|current|till date|now)/gi;
       while ((m = re.exec(text))) {
         if (seen.has(m[0])) continue; seen.add(m[0]);
         const a = +m[2] * 12 + +m[1], b = m[3] ? +m[4] * 12 + +m[3] : cur;
@@ -2891,10 +2891,19 @@ btn.textContent = t("send_btn");
     }
     function cvLocalExtract(raw) {
       const low = raw.toLowerCase(), lines = raw.split(/\n/).map(x => x.trim()).filter(Boolean);
-      const first = (lines[0] || "").split(/\s[—–|]\s|\s-\s|,|\bresume\b|\bcv\b/i)[0].trim();
-      const name = (/^[A-Za-z][A-Za-z .'-]{2,38}$/.test(first) && first.split(/\s+/).length >= 2) ? first.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : "Your CV";
-      const roleLine = lines.slice(0, 6).find(l => l.length <= 70 && /fitter|welder|technician|operator|engineer|electrician|mechanic|supervisor/i.test(l));
+      const SECTION = /summary|profile|objective|experience|education|skills|contact|certif|resume|curriculum|references|declaration|personal|work |career|page \d/i;
+      let name = "Your CV", nm;
+      if ((nm = raw.match(/^([A-Z][a-z]+(?: [A-Z][a-z]+){1,2})\s+[—–-]\s+/m))) name = nm[1];
+      else if ((nm = raw.match(/^([A-Z]{3,}(?: [A-Z]{3,}){1,2})(?=\s|$)/m)) && !SECTION.test(nm[1])) name = nm[1].toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      else {
+        for (const l of lines.slice(0, 12)) {
+          const p = l.split(/\s[—–|]\s|\s-\s|,/)[0].trim();
+          if (/^[A-Za-z][A-Za-z .'-]{2,38}$/.test(p) && p.split(/\s+/).length >= 2 && p.split(/\s+/).length <= 4 && !SECTION.test(p) && !/fitter|welder|technician|operator|engineer|electrician|mechanic|supervisor/i.test(p)) { name = p.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); break; }
+        }
+      }
+      const roleLine = lines.slice(0, 12).find(l => l.length <= 70 && !SECTION.test(l) && !/\d{1,2}\/\d{2,4}/.test(l) && /fitter|welder|technician|operator|engineer|electrician|mechanic|supervisor/i.test(l));
       let role = roleLine ? roleLine.replace(/\s*[|—–].*$/, "") : "";
+      if (!role) { const rm = raw.match(/\b((?:[A-Z][A-Za-z]+ ){0,3}(?:Fitter|Technician|Welder|Electrician|Mechanic|Operator|Supervisor|Engineer))\b/); if (rm) role = rm[1]; }
       if (!role) { let b = 0; role = "Technician"; CV_ROLES.forEach(r => { const n = r[1].filter(k => low.includes(k)).length; if (n > b) { b = n; role = r[0]; } }); }
       return { name, role: String(role).slice(0, 60), years: cvYears(raw), skills: CV_SKILLS.filter(k => low.includes(k)), findings: null, roles: [] };
     }
@@ -2912,8 +2921,14 @@ btn.textContent = t("send_btn");
           const { data, error } = await sb.functions.invoke("cv-analyze", { body: { text: raw.slice(0, 12000), image: cvImage, language: "English" } });
           if (error) throw error; if (data && data.error) throw new Error(data.error);
           ai = data; mode = "AI analysis";
-        } catch (e) { showToast("AI is busy, showing the quick check instead"); }
-      } else if (wantAi) showToast("Log in to use the AI analysis. Showing the quick check.");
+        } catch (e) {
+          let why = (e && e.message) || "unknown error";
+          try { if (e && e.context && e.context.json) { const j = await e.context.json(); if (j && j.error) why = j.error; } } catch (_) { }
+          mode = "Quick check. The AI could not run: " + why;
+          showToast("AI could not run: " + why);
+        }
+      } else if (wantAi) { mode = "Quick check. Log in first to use the AI analysis."; showToast("Please log in to use the AI analysis."); }
+
       btn.disabled = false; btn.textContent = "Analyse my CV";
       if (!raw && !ai) return showToast("A photo needs the AI analysis (log in and tick the box).");
       const text = raw || (ai && ai.text) || "";
