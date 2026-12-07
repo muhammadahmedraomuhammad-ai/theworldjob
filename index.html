@@ -1957,10 +1957,9 @@
         const { data: myApps } = await sb
           .from("applications")
           .select("*, jobs(title, profiles(name))")
-          .eq("worker_id", u.id)
-          .order("created_at", { ascending: false });
+          .eq("worker_id", u.id);
 
-        const apps = myApps || [];
+        const apps = (myApps || []).slice().sort((x, y) => new Date(y.created_at || y.applied_at || 0) - new Date(x.created_at || x.applied_at || 0));
         const exps = Array.isArray(u.experiences) ? u.experiences : [];
 
         box.innerHTML = `
@@ -1996,7 +1995,7 @@
               ${apps.map(a => {
                 const jobTitle = a.jobs ? a.jobs.title : "Job";
                 const compName = (a.jobs && a.jobs.profiles) ? a.jobs.profiles.name : "";
-                const dt = new Date(a.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+                const dt = fmtDt(a.created_at || a.applied_at);
                 return `
                 <div style="padding:10px; border:1px solid var(--border); border-radius:12px; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                   <div>
@@ -2078,7 +2077,7 @@
                   ${apps.map(a => {
                     const w = a.profiles;
                     if (!w) return "";
-                    const dt = new Date(a.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+                    const dt = fmtDt(a.created_at || a.applied_at);
                     return `
                     <div style="background:#f8fafc; padding:10px; border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
                       <div>
@@ -3058,6 +3057,11 @@ btn.textContent = t("send_btn");
       const freshC = (d.certificates || []).map(x => String(x).slice(0, 120)).filter(x => x && !haveC.includes(x));
       if (freshC.length) { document.getElementById("certificate-list").innerHTML = ""; [...haveC, ...freshC].forEach(x => addCertificateRow(x)); }
       showToast("Check the details, then press Save");
+    }
+  
+    function fmtDt(v) {
+      const d = new Date(v);
+      return (!v || isNaN(d)) ? "—" : d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
     }
   </script>
 </body>
