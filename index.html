@@ -2026,7 +2026,7 @@
                 <div>
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <h2 style="font-size:17px; font-weight:800;">${esc(u.name)}</h2>
-                    ${u.verified ? `<span class="badge badge-emerald">✔ Verified</span>` : `<span class="badge badge-amber">⏳ Pending Admin Verification</span>`}
+                    ${u.verified ? `<span class="badge badge-emerald">✔ Verified</span>` : `<span class="badge badge-amber">⏳ Pending Admin Verification</span> <button onclick="refreshMyStatus()" class="btn btn-soft" style="padding:3px 9px; font-size:11px;">↻ Check status</button>`}
                   </div>
                   <div style="font-size:12px; color:var(--muted);">${u.emp_subtype === 'hr' ? 'HR / Recruitment Team' : 'Registered Company'} • ${esc(u.website || 'Website not set')}</div>
                 </div>
@@ -2139,8 +2139,10 @@
       renderDashboard();
     }
 
-    function openPostJobAction() {
-      if (!appState.sessionUser || !appState.profile || appState.profile.role !== "company") {
+    async function openPostJobAction() {
+      if (!appState.sessionUser) return openAuthForRole("company");
+      await loadUserProfile();
+      if (!appState.profile || appState.profile.role !== "company") {
         return openAuthForRole("company");
       }
       if (!appState.profile.verified) {
@@ -2633,7 +2635,13 @@ btn.textContent = t("send_btn");
         </div>`;
     }
 
+    async function refreshMyStatus() {
+      await loadUserProfile();
+      showToast(appState.profile && appState.profile.verified ? "✔ You are verified. You can post jobs now." : "Still waiting for admin approval.");
+      renderDashboard();
+    }
     async function toggleVerifyEmployer(id, status) {
+      if (!status && !confirm("Remove this company's verification? It will not be able to post jobs until you approve it again.")) return;
       const { error } = await sb.from("profiles").update({ verified: status }).eq("id", id);
       if (error) return showToast("⚠️ " + error.message);
       showToast(status ? "✔ Company Verified!" : "Verification revoked");
