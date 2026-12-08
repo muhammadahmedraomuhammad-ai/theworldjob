@@ -2173,6 +2173,7 @@
           benefits: document.getElementById("pj-benefits").value.trim() || "Standard benefits",
           deadline: document.getElementById("pj-deadline").value,
           description: document.getElementById("pj-desc").value.trim(),
+          company_name: (appState.profile && appState.profile.name) || "Company",
           approved: false
         };
         const { error } = await sb.from("jobs").insert(payload);
