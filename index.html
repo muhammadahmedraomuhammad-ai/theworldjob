@@ -1716,6 +1716,7 @@
         .order("created_at", { ascending: false });
 
       if (!error && data) appState.jobs = data;
+      await loadPublicContacts();
       renderJobs();
     }
 
@@ -1781,6 +1782,7 @@
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
             <div style="display:flex; align-items:center; gap:6px;">
               <button onclick="openOfficialPosterModal('${j.id}')" class="btn btn-soft" style="padding:6px 10px;">🪪 QR Poster</button>
+              ${(appState.contacts || {})[j.company_id] ? contactButton(appState.contacts[j.company_id]) : ""}
               <button onclick="reportJob('${j.id}')" class="link-btn" style="color:var(--rose);">🚩</button>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
@@ -2255,6 +2257,7 @@
           <div style="grid-column:1/-1; color:var(--rose);"><strong>Last Date:</strong> ${esc(j.deadline)}</div>
         </div>
         <p style="font-size:12px; color:#334155; margin-bottom:14px;">${esc(j.description || '')}</p>
+        ${(appState.contacts || {})[j.company_id] ? `<div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:10px; margin-bottom:12px;"><div style="font-size:12px; font-weight:700; margin-bottom:6px;">📞 Employer contact</div><div style="display:flex; gap:6px; flex-wrap:wrap;">${contactLinks(appState.contacts[j.company_id])}</div></div>` : ""}
         <div style="display:flex; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
           <button onclick="openOfficialPosterModal('${j.id}')" class="btn btn-soft">🪪 Official QR Poster</button>
           <button onclick="closeModal(); applyToJob('${j.id}')" class="btn btn-primary">Apply Now →</button>
@@ -3134,6 +3137,23 @@ btn.textContent = t("send_btn");
           `<div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);"><div style="font-size:12px; font-weight:700; margin-bottom:6px;">Contact</div><div style="display:flex; gap:6px; flex-wrap:wrap;">${contactLinks(data)}</div></div>`);
       } catch (e) { }
     };
+  
+    // Public contacts of the companies that have jobs on the page (private ones are never returned by the database)
+    async function loadPublicContacts() {
+      appState.contacts = {};
+      try {
+        const ids = [...new Set((appState.jobs || []).map(j => j.company_id).filter(Boolean))];
+        if (!ids.length) return;
+        const { data } = await sb.from("company_contacts").select("user_id,email,whatsapp").in("user_id", ids).eq("is_public", true);
+        (data || []).forEach(x => { appState.contacts[x.user_id] = x; });
+      } catch (e) { }
+    }
+    function contactButton(c) {
+      const wa = contactDigits(c.whatsapp), em = String(c.email || "").trim();
+      if (wa) return `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="btn btn-soft" style="padding:6px 10px;">💬 Contact</a>`;
+      if (em) return `<a href="mailto:${esc(em)}" class="btn btn-soft" style="padding:6px 10px;">✉ Contact</a>`;
+      return "";
+    }
   </script>
 </body>
 </html>
