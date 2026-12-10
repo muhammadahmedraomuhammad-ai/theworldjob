@@ -2701,6 +2701,14 @@ btn.textContent = t("send_btn");
       const { data, error } = await sb.from("profiles").select("id,name,photo_url,website,bio,emp_subtype").eq("role", "company").eq("verified", true).order("name");
       if (error) { grid.innerHTML = '<div style="font-size:12px; color:var(--rose);">Could not load employers.</div>'; return; }
       window._empList = data || [];
+      window._empContacts = {};
+      try {
+        const ids = (data || []).map(c => c.id);
+        if (ids.length) {
+          const { data: cts } = await sb.from("company_contacts").select("user_id,email,whatsapp").in("user_id", ids).eq("is_public", true);
+          (cts || []).forEach(x => window._empContacts[x.user_id] = x);
+        }
+      } catch (e) { }
       filterEmployers();
     }
     function filterEmployers() {
@@ -2709,6 +2717,7 @@ btn.textContent = t("send_btn");
       const list = (window._empList || []).filter(c => (type === "ALL" || (type === "hr" ? c.emp_subtype === "hr" : c.emp_subtype !== "hr")) && (!q || (c.name + " " + (c.bio || "")).toLowerCase().includes(q)));
       document.getElementById("employers-grid").innerHTML = list.map(c => {
         const n = appState.jobs.filter(j => j.company_id === c.id).length;
+        const ct = (window._empContacts || {})[c.id];
         const logo = c.photo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=0284c7&color=fff`;
         return `<div class="card" style="display:flex; flex-direction:column; gap:10px;">
           <div style="display:flex; gap:10px; align-items:center;">
@@ -2720,6 +2729,7 @@ btn.textContent = t("send_btn");
             </div>
           </div>
           ${c.bio ? `<div style="font-size:12px; color:var(--muted);">${esc(c.bio)}</div>` : ""}
+          ${ct ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">${contactLinks(ct)}</div>` : ""}
           <div style="display:flex; gap:6px;">
             <button onclick="showEmployerJobs('${c.id}')" class="btn btn-primary" style="flex:1;">${n} open job${n === 1 ? "" : "s"}</button>
             <button onclick="openCompanyProfileModal('${c.id}')" class="btn btn-outline">Profile</button>
@@ -3072,6 +3082,58 @@ btn.textContent = t("send_btn");
       const d = new Date(v);
       return (!v || isNaN(d)) ? "—" : d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
     }
+  
+    // ================= COMPANY CONTACT PRIVACY =================
+    const contactDigits = v => String(v || "").replace(/[^0-9]/g, "");
+    function contactLinks(c) {
+      const wa = contactDigits(c.whatsapp), em = String(c.email || "").trim();
+      return (wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="btn btn-dark" style="padding:5px 10px; font-size:12px;">💬 WhatsApp</a>` : "")
+        + (em ? ` <a href="mailto:${esc(em)}" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">✉ Email</a>` : "");
+    }
+    async function mountContactCard() {
+      const u = appState.profile; if (!u || u.role !== "company") return;
+      const head = [...document.querySelectorAll("#view-dashboard h1, #view-dashboard h2, #view-dashboard h3, #view-dashboard div")].find(el => el.children.length === 0 && /My Posted Jobs/.test(el.textContent));
+      const anchor = head && head.closest(".card"); if (!anchor) return;
+      let host = document.getElementById("contact-card");
+      if (!host) { host = document.createElement("div"); host.id = "contact-card"; host.className = "card"; anchor.parentNode.insertBefore(host, anchor); }
+      const { data, error } = await sb.from("company_contacts").select("email,whatsapp,is_public").eq("user_id", u.id).maybeSingle();
+      if (error) { host.innerHTML = '<div style="font-size:12px; color:var(--muted);">Contact settings are not available yet.</div>'; return; }
+      const c = data || { email: "", whatsapp: "", is_public: false };
+      host.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+          <div style="font-weight:800; font-size:15px;">📞 Contact details</div>
+          <span class="badge ${c.is_public ? "badge-emerald" : "badge-amber"}">${c.is_public ? "🌍 Public" : "🔒 Private"}</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">${c.is_public
+          ? "Job seekers can see these on your company profile and in the Employers list."
+          : "Only you and the site admin can see these. Make them public if you want job seekers to contact you directly."}</p>
+        <input id="ct-wa" type="tel" class="input" style="margin-bottom:8px;" placeholder="WhatsApp number (+92...)" value="${esc(c.whatsapp || "")}" />
+        <input id="ct-em" type="email" class="input" style="margin-bottom:10px;" placeholder="Contact email" value="${esc(c.email || "")}" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="saveContact(${c.is_public ? "true" : "false"})" class="btn btn-dark">Save</button>
+          <button onclick="saveContact(${c.is_public ? "false" : "true"})" class="btn ${c.is_public ? "btn-outline" : "btn-primary"}">${c.is_public ? "Make private" : "Make public"}</button>
+        </div>`;
+    }
+    async function saveContact(makePublic) {
+      const u = appState.profile; if (!u || u.role !== "company") return;
+      const row = { user_id: u.id, email: document.getElementById("ct-em").value.trim() || null, whatsapp: document.getElementById("ct-wa").value.trim() || null, is_public: !!makePublic, updated_at: new Date().toISOString() };
+      if (makePublic && !row.whatsapp && !row.email) return showToast("Add a WhatsApp number or email first");
+      const { error } = await sb.from("company_contacts").upsert(row, { onConflict: "user_id" });
+      if (error) return showToast("⚠️ " + error.message);
+      showToast(makePublic ? "✔ Contact is now public" : "✔ Saved (private)");
+      mountContactCard();
+    }
+    const _rdash = renderDashboard;
+    renderDashboard = async function () { await _rdash.apply(this, arguments); try { await mountContactCard(); } catch (e) { } };
+    const _ocpm = openCompanyProfileModal;
+    openCompanyProfileModal = async function (id) {
+      await _ocpm(id);
+      try {
+        const { data } = await sb.from("company_contacts").select("email,whatsapp").eq("user_id", id).eq("is_public", true).maybeSingle();
+        if (data && (data.email || data.whatsapp)) document.getElementById("modal-box").insertAdjacentHTML("beforeend",
+          `<div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);"><div style="font-size:12px; font-weight:700; margin-bottom:6px;">Contact</div><div style="display:flex; gap:6px; flex-wrap:wrap;">${contactLinks(data)}</div></div>`);
+      } catch (e) { }
+    };
   </script>
 </body>
 </html>
